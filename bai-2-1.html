@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Bài 1 Phần Kiến trúc máy tính: khái niệm và phân loại máy tính, ISA và tổ chức máy tính, tiến hóa phần cứng, vi mạch số và công thức đánh giá hiệu năng CPU (CPI, MIPS, FLOPS)." />
+    <link rel="icon" href="data:," />
+    <title>Bài 2.1: Giới thiệu chung về Kiến trúc Máy tính &amp; Hiệu năng — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 31 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý &amp; đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" class="active" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux &amp; Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Hiểu bản chất từng công thức (CPI, MIPS, T_CPU) trước khi bấm máy tính. Quiz cuối bài đạt từ 80% mới coi là đã chắc.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <a href="./bai-2.html">Bài 02: Kiến trúc máy tính</a>
+          <span aria-hidden="true">/</span>
+          <span>Bài 1: Giới thiệu chung &amp; Hiệu năng</span>
+        </div>
+
+        <section class="module" id="bai-2-1">
+          <div class="mod-head">
+            <div>
+              <h2>Bài 1 (Kiến trúc Máy tính): Giới thiệu chung &amp; Hiệu năng CPU</h2>
+              <p class="mod-sub">Nền tảng nhập môn kiến trúc máy tính: từ khái niệm &amp; phân loại máy tính, 3 khía cạnh kiến trúc, tiến hóa công nghệ vi mạch đến tính toán hiệu năng CPU (CPI, MIPS, FLOPS).</p>
+            </div>
+          </div>
+
+          <!-- PHẦN I: KHÁI NIỆM & PHÂN LOẠI MÁY TÍNH -->
+          <div class="card">
+            <h3>I. Khái niệm Máy tính &amp; Phân loại Máy tính</h3>
+            <p><strong>Máy tính (Computer)</strong> là thiết bị điện tử thực hiện 3 công việc cốt lõi: <strong>(1) nhận dữ liệu vào</strong>, <strong>(2) xử lý dữ liệu theo dãy các lệnh được nhớ sẵn bên trong</strong>, và <strong>(3) đưa thông tin ra</strong>. Dãy các lệnh được nhớ sẵn bên trong đó chính là <strong class="k">chương trình (program)</strong>.</p>
+
+            <div class="callout info">
+              <span class="ct">Phân biệt cốt lõi: Computer khác gì Calculator?</span>
+              <p>Với <strong>máy tính bỏ túi (Calculator)</strong>, bạn phải nhập cả số liệu lẫn phép toán mỗi lần tính (bấm <code>3</code> → <code>+</code> → <code>5</code> → <code>=</code>). Với <strong>máy tính (Computer)</strong>, máy hoạt động theo <em>chương trình đã lập trình sẵn</em> trong bộ nhớ (ví dụ sẵn lệnh <code>c = a + b</code>, người dùng chỉ nhập <code>a</code> và <code>b</code>). Không có chương trình, máy không làm được gì; chương trình hay hay dở, đúng hay sai hoàn toàn do con người viết ra.</p>
+            </div>
+
+            <h4>1. Sơ đồ đơn giản của hệ thống máy tính</h4>
+            <p>Khi mới tiếp cận, hãy nhìn máy tính theo mô hình đơn giản nhất (giả sử tại một thời điểm chỉ có một chương trình đang chạy trong RAM) để không bị rối:</p>
+
+            <figure class="lesson-fig">
+              <svg viewBox="0 0 800 264" role="img" aria-label="Sơ đồ đơn giản của hệ thống máy tính gồm CPU, RAM, Thiết bị vào, Thiết bị ra, Lưu trữ và Truyền thông">
+                <defs>
+                  <marker id="arrKt1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                </defs>
+                <!-- Core box -->
+                <rect class="f-box-plain" x="214" y="14" width="372" height="128" rx="14" style="stroke-dasharray: 5 4;"></rect>
+                <text class="f-small" x="400" y="36" text-anchor="middle">PHẦN CỐT LÕI CỦA MÁY TÍNH</text>
+                <rect class="f-box-core" x="234" y="50" width="136" height="76" rx="10"></rect>
+                <text class="f-title" x="302" y="83" text-anchor="middle">CPU</text>
+                <text class="f-small" x="302" y="103" text-anchor="middle">Bộ xử lý</text>
+                <rect class="f-box-in" x="430" y="50" width="136" height="76" rx="10"></rect>
+                <text class="f-title" x="498" y="83" text-anchor="middle">RAM</text>
+                <text class="f-small" x="498" y="103" text-anchor="middle">Bộ nhớ chính</text>
+                <!-- Input / Output -->
+                <rect class="f-box-in" x="16" y="50" width="156" height="76" rx="10"></rect>
+                <text class="f-title" x="94" y="83" text-anchor="middle">THIẾT BỊ VÀO</text>
+                <text class="f-small" x="94" y="103" text-anchor="middle">Bàn phím, chuột…</text>
+                <rect class="f-box-out" x="628" y="50" width="156" height="76" rx="10"></rect>
+                <text class="f-title" x="706" y="83" text-anchor="middle">THIẾT BỊ RA</text>
+                <text class="f-small" x="706" y="103" text-anchor="middle">Màn hình, loa…</text>
+                <!-- Storage & Network -->
+                <rect class="f-box-plain" x="120" y="188" width="256" height="60" rx="10"></rect>
+                <text class="f-title" x="248" y="214" text-anchor="middle">THIẾT BỊ LƯU TRỮ</text>
+                <text class="f-small" x="248" y="234" text-anchor="middle">Bộ nhớ ngoài (HDD / SSD)</text>
+                <rect class="f-box-plain" x="424" y="188" width="256" height="60" rx="10"></rect>
+                <text class="f-title" x="552" y="214" text-anchor="middle">THIẾT BỊ TRUYỀN THÔNG</text>
+                <text class="f-small" x="552" y="234" text-anchor="middle">Kết nối mạng / Internet</text>
+                <!-- Arrows -->
+                <line class="f-arrow" x1="175" y1="88" x2="226" y2="88" marker-end="url(#arrKt1)"></line>
+                <line class="f-arrow" x1="378" y1="88" x2="422" y2="88" marker-start="url(#arrKt1)" marker-end="url(#arrKt1)"></line>
+                <line class="f-arrow" x1="570" y1="88" x2="620" y2="88" marker-end="url(#arrKt1)"></line>
+                <line class="f-arrow" x1="302" y1="184" x2="302" y2="148" marker-start="url(#arrKt1)" marker-end="url(#arrKt1)"></line>
+                <line class="f-arrow" x1="498" y1="184" x2="498" y2="148" marker-start="url(#arrKt1)" marker-end="url(#arrKt1)"></line>
+              </svg>
+              <figcaption><b>Hình 1.1: Mô hình đơn giản của hệ thống máy tính.</b> Phần mềm &amp; dữ liệu lưu dài hạn trên thiết bị lưu trữ (bộ nhớ ngoài); khi chạy, chương trình được nạp vào RAM (mất điện là mất) để CPU xử lý theo đúng từng lệnh.</figcaption>
+            </figure>
+
+            <h4>2. Phân loại máy tính hiện đại (5 nhóm chính)</h4>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Nhóm máy tính</th><th>Đặc điểm cốt lõi</th><th>Ví dụ thực tế</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Máy tính cá nhân (PC)</strong></td>
+                    <td>Máy tính <strong>đa dụng</strong>: chạy nhiều loại ứng dụng khác nhau tùy nhu cầu người dùng.</td>
+                    <td>Desktop (máy để bàn), Laptop (máy xách tay).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Thiết bị di động</strong></td>
+                    <td>Phổ biến từ thế kỷ 21; phát huy tối đa tác dụng khi có kết nối Internet.</td>
+                    <td>Smartphone, Tablet.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Máy tính nhúng &amp; IoT</strong></td>
+                    <td>Không tồn tại độc lập mà đặt ẩn trong thiết bị khác để điều khiển <strong>chuyên dụng</strong>. Khi kết nối Internet để trao đổi dữ liệu với thiết bị khác thì tạo thành <strong>IoT</strong>.</td>
+                    <td>Tivi, tủ lạnh, máy giặt, điều hòa; một chiếc ô tô chứa vài chục đến vài trăm máy tính nhúng.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Máy chủ (Server)</strong></td>
+                    <td>Bản chất là <strong>máy phục vụ</strong> trong mạng theo mô hình <strong>Client–Server</strong> (Khách hàng – Người phục vụ), đòi hỏi hiệu năng và độ tin cậy rất cao.</td>
+                    <td>Máy chủ dịch vụ của Microsoft Teams, Google, web server doanh nghiệp.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Máy tính lớn (WSC) &amp; Siêu máy tính</strong></td>
+                    <td><strong>WSC (Warehouse-Scale Computer / Cluster)</strong> ghép nối hàng loạt PC/Server thành cụm cực mạnh. Nhóm đặc biệt nhất là <strong>Siêu máy tính (Supercomputer)</strong> cho bài toán khoa học kỹ thuật quy mô lớn.</td>
+                    <td>Dự báo khí tượng thủy văn, mô phỏng sinh học/vắc-xin, phân tích dữ liệu lớn.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted small">Lưu ý thuật ngữ: Nhiều tài liệu dịch <em>Client–Server</em> là "khách–chủ" dễ gây hiểu nhầm thành khách và chủ nhà. Cách hiểu chuẩn là <strong>Khách hàng (Client — gửi yêu cầu)</strong> và <strong>Người phục vụ (Server — đáp ứng yêu cầu)</strong>.</p>
+          </div>
+
+          <!-- PHẦN II: KHÁI NIỆM KIẾN TRÚC MÁY TÍNH -->
+          <div class="card">
+            <h3>II. Khái niệm Kiến trúc Máy tính &amp; Cách tiếp cận Hệ thống</h3>
+            <p>Ngày nay, khi nói đến <strong>Kiến trúc máy tính</strong>, ta xét theo <strong>3 khía cạnh</strong>:</p>
+            <ol>
+              <li><strong>Kiến trúc tập lệnh (ISA — Instruction Set Architecture):</strong> Nghiên cứu máy tính theo cách nhìn của <strong>người lập trình mức hệ thống</strong> (như C, hợp ngữ) để hiểu chương trình chạy trên máy như thế nào. Đây là phần cốt lõi nhất.</li>
+              <li><strong>Tổ chức máy tính (Computer Organization / Vi kiến trúc):</strong> Tiếp cận theo góc độ <strong>phần cứng ở mức cao (mức khối chức năng)</strong> — máy gồm những khối nào, ghép nối và phối hợp ra sao, chưa đi sâu vào mạch điện tử.</li>
+              <li><strong>Phần cứng (Hardware):</strong> Thiết kế chi tiết mức mạch điện tử, IC, vật lý và công nghệ đóng gói (thiên về ngành Điện tử – Viễn thông).</li>
+            </ol>
+
+            <div class="callout warn">
+              <span class="ct">Nguyên lý sống còn: Một ISA — Nhiều Tổ chức &amp; Phần cứng</span>
+              <p><strong>Cùng một kiến trúc tập lệnh (ISA) có thể có rất nhiều tổ chức máy tính và sản phẩm phần cứng khác nhau</strong> — nhờ đó chúng chạy chung được một hệ điều hành và phần mềm (ví dụ các máy Intel/AMD cùng họ <code>x86</code>, hay các điện thoại Android cùng họ <code>ARM</code>). ISA tồn tại dài hơi và ổn định hơn, còn tổ chức và phần cứng thay đổi rất nhanh.</p>
+            </div>
+
+            <h4>1. Phương pháp tiếp cận: Top-Down vs. Bottom-Up</h4>
+            <ul>
+              <li><strong>Top-Down (từ trên xuống — dùng cho Kiến trúc máy tính):</strong> Nhìn tổng thể máy tính trước, rồi phân rã dần thành các khối nhỏ hơn (CPU, Bộ nhớ, Vào ra → rồi phân rã CPU thành CU, ALU, Thanh ghi…).</li>
+              <li><strong>Bottom-Up (từ dưới lên — thường dùng cho Mạng máy tính):</strong> Đi từ phần tử cơ bản (1 máy tính) → nối 2 máy → mạng LAN → mạng WAN → Internet.</li>
+            </ul>
+
+            <h4>2. Mô hình phân lớp của máy tính (3 lớp)</h4>
+            <p>Để dễ quản trị và phát triển (chia để trị), máy tính được phân thành 3 lớp rõ rệt:</p>
+            <figure class="lesson-fig">
+              <svg viewBox="0 0 800 250" role="img" aria-label="Mô hình 3 lớp của máy tính: Phần mềm ứng dụng, Phần mềm hệ thống và Phần cứng">
+                <rect class="f-box-out" x="50" y="14" width="700" height="58" rx="10"></rect>
+                <text class="f-title" x="400" y="39" text-anchor="middle">1. PHẦN MỀM ỨNG DỤNG (Application Software)</text>
+                <text class="f-small" x="400" y="59" text-anchor="middle">Viết bằng ngôn ngữ bậc cao — người dùng trực tiếp sử dụng</text>
+                <rect class="f-box-core" x="50" y="88" width="700" height="76" rx="10"></rect>
+                <text class="f-title" x="400" y="114" text-anchor="middle">2. PHẦN MỀM HỆ THỐNG (System Software)</text>
+                <text class="f-small" x="400" y="134" text-anchor="middle">Lớp trung gian giao tiếp giữa ứng dụng và phần cứng:</text>
+                <text class="f-small" x="400" y="152" text-anchor="middle">Hệ điều hành (lập lịch, bộ nhớ, I/O) &amp; Chương trình dịch (Compiler)</text>
+                <rect class="f-box-in" x="50" y="180" width="700" height="58" rx="10"></rect>
+                <text class="f-title" x="400" y="205" text-anchor="middle">3. PHẦN CỨNG (Hardware)</text>
+                <text class="f-small" x="400" y="225" text-anchor="middle">Thiết bị vật lý tạo nên máy tính (CPU, RAM, lưu trữ, thiết bị vào ra)</text>
+              </svg>
+              <figcaption><b>Hình 1.2: Mô hình phân lớp 3 tầng.</b> Lập trình viên ứng dụng làm việc ở lớp trên; lập trình viên hệ thống &amp; kỹ sư an toàn can thiệp xuống cả phần mềm hệ thống lẫn phần cứng.</figcaption>
+            </figure>
+
+            <h4>3. Các mức của mã chương trình (High-Level → Assembly → Machine Code)</h4>
+            <p>Máy tính <strong>không hiểu</strong> mã nguồn C hay hợp ngữ dạng văn bản — CPU chỉ thực thi duy nhất <strong>ngôn ngữ máy</strong> (chuỗi bit nhị phân <code>0</code> và <code>1</code>). Ví dụ hàm đổi chỗ 2 phần tử kế tiếp trong mảng C (minh họa trên kiến trúc MIPS):</p>
+
+            <div class="code-wrap">
+              <pre><code>/* 1. Ngôn ngữ bậc cao (C) — con người đọc hiểu */
+void swap(int v[], int k) {
+    int temp;
+    temp = v[k];
+    v[k] = v[k+1];
+    v[k+1] = temp;
+}
+
+/* ── Compiler (Chương trình dịch) ──▶ 2. Hợp ngữ (MIPS Assembly, dạng text) */
+swap:
+    sll  $2, $5, 2      # nhân 4 chỉ số k (dịch trái 2 bit)
+    add  $2, $4, $2     # tính địa chỉ v[k]
+    lw   $15, 0($2)     # nạp v[k] từ RAM vào thanh ghi
+    lw   $16, 4($2)     # nạp v[k+1] từ RAM vào thanh ghi
+    sw   $16, 0($2)     # ghi chéo v[k+1] vào vị trí v[k]
+    sw   $15, 4($2)     # ghi chéo v[k] vào vị trí v[k+1]
+    jr   $31            # quay về chương trình chính
+
+/* ── Assembler (Chương trình hợp dịch) ──▶ 3. Mã máy (Nhị phân 32-bit) */
+000000 00000 00101 00010 00010 000000   (sll $2, $5, 2)
+000000 00100 00010 00010 00000 100000   (add $2, $4, $2)</code></pre>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+
+            <ul>
+              <li>Phân biệt thuật ngữ: <strong>Assembly language</strong> là <em>hợp ngữ</em> (ngôn ngữ lập trình, phụ thuộc từng kiến trúc như MIPS, x86, ARM); <strong>Assembler</strong> là <em>chương trình hợp dịch</em> dịch hợp ngữ ra mã máy; còn <strong>MARS</strong> là phần mềm mô phỏng để học lập trình hợp ngữ MIPS.</li>
+              <li><strong>Tư duy đột phá của von Neumann:</strong> Không chỉ dùng số nhị phân để mã hóa <em>dữ liệu</em> (số, ký tự, điểm ảnh), mà còn dùng số nhị phân để <strong>mã hóa các lệnh chương trình</strong>. Ví dụ trong lệnh 32-bit MIPS, 6 bit trái cùng báo nhóm lệnh tính toán, 6 bit cuối chỉ rõ phép toán (cộng hay dịch bit), các nhóm bit giữa chỉ định thanh ghi tham gia.</li>
+              <li><strong>Góc nhìn An ninh mạng (Dịch ngược):</strong> Virus và mã độc chèn <strong>mã nhị phân</strong> vào file thực thi chứ không chèn mã nguồn C. Người nghiên cứu an ninh mạng và diệt virus phải nắm vững chiều ngược lại (<em>Mã máy → Hợp ngữ → Mã C</em>) để biết kẻ tấn công đã chèn gì vào hệ thống.</li>
+            </ul>
+
+            <h4>4. Bốn thành phần cơ bản ở mức đỉnh (Top-Level)</h4>
+            <p>Dù PC, Smartphone, Server hay Siêu máy tính trông khác nhau, về mặt tổ chức tất cả đều gồm 4 thành phần cơ bản. Khi phân tích hệ thống: <em>thành phần cấu trúc</em> mô tả bằng <strong>danh từ</strong>, còn <em>chức năng</em> mô tả bằng <strong>động từ</strong>:</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Thành phần (Danh từ)</th><th>Chức năng cốt lõi (Động từ)</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Bộ xử lý trung tâm (CPU)</strong></td>
+                    <td><strong>Điều khiển</strong> hoạt động của máy tính và <strong>xử lý</strong> dữ liệu (mọi tính toán đều diễn ra ở đây).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bộ nhớ chính (Main Memory)</strong></td>
+                    <td><strong>Chứa</strong> các chương trình đang thực hiện và dữ liệu (chủ yếu là RAM, kèm một phần ROM cho khởi động ban đầu).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Hệ thống vào ra (I/O System)</strong></td>
+                    <td><strong>Trao đổi</strong> thông tin giữa máy tính với thế giới bên ngoài.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Liên kết hệ thống (System Interconnection)</strong></td>
+                    <td><strong>Kết nối và vận chuyển</strong> thông tin giữa 3 thành phần trên. (Trước đây gọi là <em>Bus hệ thống</em>; máy tính hiện đại dùng liên kết điểm–điểm <em>Point-to-Point Interconnection</em>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PHẦN III: SỰ TIẾN HÓA CỦA CÔNG NGHỆ MÁY TÍNH -->
+          <div class="card">
+            <h3>III. Sự tiến hóa của Công nghệ Máy tính &amp; Vi mạch số</h3>
+            <h4>1. Các thế hệ máy tính</h4>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Thế hệ &amp; Giai đoạn</th><th>Công nghệ nền tảng</th><th>Mốc lịch sử &amp; Ý nghĩa</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Thế hệ 1</strong><br /><span class="muted small">1940s – 1950s</span></td>
+                    <td><strong>Đèn điện tử chân không</strong></td>
+                    <td><strong>ENIAC (1943–1946)</strong> của GS. John Mauchly (ĐH Pennsylvania): máy tính điện tử đầu tiên, xử lý thập phân, ~5.000 phép cộng/giây, lập trình bằng cắm dây cáp &amp; bật công tắc. Từ hạn chế đó, <strong>John von Neumann (1945)</strong> (cùng thời Alan Turing đặt nền lý thuyết tính toán) đề xuất nguyên lý <strong>Stored-Program</strong> và thiết kế máy <strong>IAS</strong> chạy số nhị phân — khuôn mẫu cho mọi máy tính ngày nay.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thế hệ 2</strong><br /><span class="muted small">Cuối 1950s – 1960s</span></td>
+                    <td><strong>Transistor</strong> (bán dẫn)</td>
+                    <td>Thay thế đèn chân không → kích thước thu nhỏ mạnh, tiêu thụ điện ít hơn nhiều.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thế hệ 3</strong><br /><span class="muted small">1970s</span></td>
+                    <td><strong>Vi mạch tích hợp (IC)</strong>: SSI, MSI, LSI</td>
+                    <td>Tích hợp nhiều transistor, điện trở, tụ điện, dây dẫn lên một chip bán dẫn (từ hàng chục đến hàng chục nghìn phần tử).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thế hệ 4</strong><br /><span class="muted small">1980s</span></td>
+                    <td><strong>VLSI</strong> (mật độ rất lớn)</td>
+                    <td>Hàng trăm nghìn phần tử/chip → mở ra kỷ nguyên máy tính cá nhân (IBM PC ra đời năm 1981).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thế hệ 5</strong><br /><span class="muted small">1990s – nay</span></td>
+                    <td><strong>ULSI</strong> (mật độ siêu lớn)</td>
+                    <td>Hàng triệu đến hàng tỷ phần tử trên một vi mạch duy nhất.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>2. Bốn loại vi mạch số (IC) điển hình trong máy tính hiện đại</h4>
+            <ul>
+              <li><strong>Bộ vi xử lý (Microprocessor):</strong> Một hoặc nhiều CPU chế tạo trên một chip bán dẫn — con chip quan trọng nhất trong máy tính.</li>
+              <li><strong>Chipset (Vi mạch điều khiển tổng hợp):</strong> Thực hiện chức năng nối ghép các thành phần máy tính với nhau.</li>
+              <li><strong>Bộ nhớ bán dẫn:</strong> Gồm 3 loại rõ ràng là <strong>ROM</strong>, <strong>RAM</strong> và <strong>Flash Memory</strong>. Flash Memory cho phép đọc/ghi thoải mái (dùng chế tạo ổ SSD, thẻ nhớ, USB, bộ nhớ trong smartphone — tránh nhầm lẫn gọi bộ nhớ smartphone là ROM).</li>
+              <li><strong>SoC (System on Chip) / Bộ vi điều khiển:</strong> Tích hợp nhiều thành phần chính của máy tính trên cùng một chip (dùng phổ biến trong smartphone và máy tính nhúng).</li>
+            </ul>
+
+            <h4>3. Lịch sử Bộ vi xử lý &amp; Câu hỏi: "CPU bao nhiêu bit?"</h4>
+            <ul>
+              <li><strong>Các cột mốc:</strong> <strong>1971</strong> — Intel 4004 (4-bit, bộ vi xử lý đầu tiên) → <strong>1972</strong> (8-bit) → <strong>1978</strong> (16-bit) → <strong>1981</strong> (IBM PC) → 32-bit → <strong>2001</strong> (64-bit) → <strong>2006</strong> — <strong>Đa lõi (Multicore)</strong> (mỗi <em>core</em> là một CPU trên cùng một chip).</li>
+              <li><strong>Căn cứ xác định số bit:</strong> Dựa vào độ rộng <strong>bộ cộng</strong> và <strong>thanh ghi</strong> bên trong CPU (cộng đồng thời hai số 32-bit hay hai số 64-bit).</li>
+              <li><strong>Vì sao dừng ở 64-bit mà không lên 128-bit / 256-bit?</strong> Với số nguyên, 8-bit mã hóa 2<sup>8</sup> = 256 giá trị; 16-bit là 65.536; 32-bit là 2<sup>32</sup> ≈ 4 tỷ; còn <strong>64-bit là 2<sup>64</sup> = 2<sup>32</sup> × 2<sup>32</sup></strong> (gấp hơn 4 tỷ lần so với 32-bit). Khả năng mã hóa 64-bit đã thừa thãi nên ngành chuyển hướng sang <strong>tăng số lõi (Multicore)</strong> thay vì tăng độ rộng bit.</li>
+            </ul>
+          </div>
+
+          <!-- PHẦN IV: HIỆU NĂNG MÁY TÍNH -->
+          <div class="card">
+            <h3>IV. Hiệu năng Máy tính (Performance, CPI, MIPS &amp; FLOPS)</h3>
+            <p>Để so sánh khách quan máy tính A hay B mạnh hơn, không chỉ nhìn giá tiền hay cấu hình mà phải chạy cùng một chương trình và đo <strong>thời gian thực hiện</strong>:</p>
+            <ul>
+              <li><strong>Định nghĩa Hiệu năng (Performance):</strong> <code>P = 1 / T</code> (nghịch đảo thời gian thực hiện chương trình). Thời gian thực hiện càng nhỏ, hiệu năng càng cao.</li>
+              <li><strong>So sánh 2 máy A và B:</strong> <code>P_A / P_B = T_B / T_A = k</code> → nói <strong>máy A nhanh hơn máy B k lần</strong>.</li>
+            </ul>
+
+            <h4>1. Xung nhịp CPU &amp; Thời gian thực hiện chương trình của CPU</h4>
+            <p>CPU là mạch số hoạt động đều đặn theo nhịp (Clock). Một xung nhịp có chu kỳ <code>T_0</code> và tốc độ (tần số) xung nhịp <code>f_0 = 1 / T_0</code> (đo bằng Hz: kHz = 10³, MHz = 10⁶, GHz = 10⁹, THz = 10¹²; thời gian: ms = 10⁻³, µs = 10⁻⁶, ns = 10⁻⁹, ps = 10⁻¹²). Ví dụ: CPU <code>f_0 = 4 GHz</code> có 4 tỷ xung/giây → <code>T_0 = 1 / (4 × 10⁹) = 0,25 ns = 250 ps</code>.</p>
+
+            <div class="callout info">
+              <span class="ct">Công thức kinh điển về Thời gian CPU (hiểu bản chất trước, nhớ công thức sau)</span>
+              <p><strong>1)</strong> <code>T_CPU = N × T_0 = N / f_0</code> — trong đó <code>N</code> là tổng số chu kỳ xung nhịp để chạy hết chương trình.<br />
+              <strong>2)</strong> Vì <code>N = IC × CPI</code>, ta có: <code>T_CPU = IC × CPI × T_0 = (IC × CPI) / f_0</code>.<br />
+              Trong đó: <strong>IC</strong> (Instruction Count) = số lệnh của chương trình; <strong>CPI</strong> (Cycles Per Instruction) = số chu kỳ trung bình trên 1 lệnh; <strong>T_0</strong> = thời gian 1 chu kỳ xung nhịp.</p>
+            </div>
+
+            <ul>
+              <li><strong>Các yếu tố ảnh hưởng hiệu năng:</strong> <code>T_0</code> (hay <code>f_0</code>) do <strong>phần cứng</strong> quyết định; còn <code>IC</code> và <code>CPI</code> phụ thuộc vào <strong>thuật toán</strong>, ngôn ngữ lập trình, <strong>chương trình dịch (Compiler)</strong> và <strong>kiến trúc tập lệnh (ISA)</strong>.</li>
+              <li><strong>Ví dụ tối ưu CPI:</strong> Ba phép tính cho cùng kết quả là <code>2 * a</code> (phép nhân), <code>a + a</code> (phép cộng) và <code>a &lt;&lt; 1</code> (dịch trái 1 bit). CPU thực hiện <strong>dịch bit nhanh nhất</strong> (ít chu kỳ nhất), rồi đến phép cộng, cuối cùng phép nhân chậm nhất.</li>
+              <li><strong>CPI trung bình</strong> khi chương trình có nhiều loại lệnh với CPI khác nhau: <code>CPI_tb = N / IC = Σ(CPI_i × IC_i) / Σ(IC_i)</code>.</li>
+            </ul>
+
+            <h4>2. Ba ví dụ kinh điển (trình bày chuẩn tự luận)</h4>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Đề bài</th><th>Lời giải theo bản chất</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Ví dụ 1:</strong> Máy A (<code>f_A = 2 GHz</code>) chạy chương trình hết <code>T_A = 10 s</code>. Cần máy B chạy hết <code>T_B = 6 s</code>, biết số chu kỳ trên máy B là <code>N_B = 1,2 × N_A</code>. Tìm <code>f_B</code>.</td>
+                    <td>
+                      Số chu kỳ trên máy A: <code>N_A = T_A × f_A = 10 × 2×10⁹ = 20×10⁹</code> chu kỳ.<br />
+                      Số chu kỳ trên máy B: <code>N_B = 1,2 × 20×10⁹ = 24×10⁹</code> chu kỳ.<br />
+                      Tần số cần thiết: <code>f_B = N_B / T_B = (24×10⁹) / 6 = 4 GHz</code>.<br />
+                      <em>Nhận xét:</em> Xung nhịp tăng gấp đôi nhưng thời gian không giảm một nửa vì <code>N_B</code> tăng 1,2 lần.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ví dụ 2:</strong> Máy A và B <strong>cùng ISA</strong>. Máy A: <code>T_0A = 250 ps</code>, <code>CPI_A = 2,0</code>. Máy B: <code>T_0B = 500 ps</code>, <code>CPI_B = 1,2</code>. Máy nào nhanh hơn và nhanh hơn bao nhiêu lần?</td>
+                    <td>
+                      <strong>Mấu chốt:</strong> Cùng ISA nên chạy cùng một chương trình thì <code>IC_A = IC_B = IC</code>.<br />
+                      <code>T_A = IC × 2,0 × 250 ps = 500 × IC (ps)</code>.<br />
+                      <code>T_B = IC × 1,2 × 500 ps = 600 × IC (ps)</code>.<br />
+                      Tỉ số: <code>T_B / T_A = 600 / 500 = 1,2</code> → <strong>Máy A nhanh hơn máy B 1,2 lần</strong> (dù xung nhịp A gấp đôi B!).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ví dụ 3 (CPI trung bình):</strong> Có 3 loại lệnh A (<code>CPI=1</code>), B (<code>CPI=2</code>), C (<code>CPI=3</code>). Dãy lệnh gồm 20 lệnh A, 10 lệnh B, 20 lệnh C. Tính <code>CPI_tb</code>.</td>
+                    <td>
+                      Tổng số lệnh: <code>IC = 20 + 10 + 20 = 50</code> lệnh.<br />
+                      Tổng số chu kỳ: <code>N = 1×20 + 2×10 + 3×20 = 100</code> chu kỳ.<br />
+                      <code>CPI_tb = 100 / 50 = 2,0</code> chu kỳ/lệnh.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>3. Thước đo MIPS và FLOPS</h4>
+            <ul>
+              <li><strong>MIPS (Millions of Instructions Per Second — số triệu lệnh/giây):</strong><br />
+                <code>MIPS = IC / (T_CPU × 10⁶) = f_0 / (CPI × 10⁶)</code> (chú ý: đây là thước đo hiệu năng, không nhầm với kiến trúc tập lệnh MIPS).
+              </li>
+              <li><strong>Lập luận bản chất không cần thuộc công thức:</strong>
+                <ul>
+                  <li><em>Bài mẫu A:</em> Cho <code>f_0 = 2 GHz</code>, <code>CPI = 4</code>. Lập luận: 1 giây có 2 tỷ xung nhịp, mỗi lệnh cần 4 xung → 1 giây chạy được <code>2 tỷ / 4 = 500 triệu lệnh</code> → <strong>500 MIPS</strong>.</li>
+                  <li><em>Bài mẫu B:</em> Cho <code>f_0 = 1 GHz</code> (<code>T_0 = 1 ns</code>), tốc độ <code>400 MIPS</code> (4×10⁸ lệnh/giây). Lập luận: 1 lệnh tốn <code>1 / (4×10⁸) s = 2,5 ns</code>; mà 1 chu kỳ là <code>1 ns</code> → <strong>CPI = 2,5</strong>.</li>
+                </ul>
+              </li>
+              <li><strong>FLOPS (Floating-point Operations Per Second — số phép toán dấu phẩy động/giây):</strong> Thước đo chuẩn cho các hệ thống tính toán lớn và <strong>siêu máy tính</strong> (xử lý số thực kiểu <code>float</code>, <code>double</code>):<br />
+                <code>MFLOPS = Số phép toán dấu phẩy động / (T × 10⁶)</code>. Các bội số thường gặp: <strong>MFLOPS</strong> (10⁶), <strong>GFLOPS</strong> (10⁹ — tỷ), <strong>TFLOPS</strong> (10¹² — nghìn tỷ), và <strong>PFLOPS</strong> (10¹⁵ — triệu tỷ, tầm cỡ siêu máy tính hiện đại).
+              </li>
+            </ul>
+
+            <!-- CÔNG CỤ TƯƠNG TÁC: MÁY TÍNH HIỆU NĂNG CPU -->
+            <div class="tool">
+              <h4>Máy tính Hiệu năng CPU (T_0, Tổng chu kỳ N, T_CPU &amp; MIPS)</h4>
+              <p class="muted small">Thử thay đổi xung nhịp <code>f_0</code>, số lệnh <code>IC</code> và <code>CPI</code> để quan sát trực tiếp cách từng tham số ảnh hưởng tới thời gian chạy và tốc độ MIPS.</p>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="perfFreq">Xung nhịp f₀ (GHz)</label>
+                  <input id="perfFreq" type="number" step="0.1" min="0.01" value="2" />
+                </div>
+                <div class="field">
+                  <label for="perfIc">Số lệnh IC (triệu lệnh)</label>
+                  <input id="perfIc" type="number" step="10" min="1" value="5000" />
+                </div>
+                <div class="field">
+                  <label for="perfCpi">CPI trung bình (chu kỳ/lệnh)</label>
+                  <input id="perfCpi" type="number" step="0.1" min="0.1" value="4" />
+                </div>
+                <button class="btn btn--primary" id="perfCalcBtn" type="button">Tính hiệu năng</button>
+              </div>
+              <div class="tool-err" id="perfErr">Vui lòng nhập các giá trị số dương hợp lệ cho f₀, IC và CPI.</div>
+              <div class="tool-out" id="perfOut">
+                <div class="out-grid">
+                  <div class="out-cell"><span>Chu kỳ xung nhịp (T₀)</span><b id="outPerfT0">—</b></div>
+                  <div class="out-cell"><span>Tổng số chu kỳ (N)</span><b id="outPerfN">—</b></div>
+                  <div class="out-cell"><span>Thời gian CPU (T_CPU)</span><b id="outPerfT">—</b></div>
+                  <div class="out-cell"><span>Tốc độ (MIPS)</span><b id="outPerfMips">—</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BÀI TẬP THỰC HÀNH -->
+          <div class="ex" data-exercise="ex-2-1-1">
+            <div class="ex-head"><h4>Bài tập 2.1.1: Tính toán &amp; so sánh hiệu năng CPU (trình bày tự luận)</h4><span class="chip time">20 phút</span><span class="chip">Tính toán</span></div>
+            <ol>
+              <li>Một chương trình chạy trên hai bộ xử lý <strong>cùng ISA</strong>:
+                <ul>
+                  <li><strong>P1:</strong> <code>f_1 = 3 GHz</code>, <code>CPI_1 = 1,5</code>.</li>
+                  <li><strong>P2:</strong> <code>f_2 = 2,5 GHz</code>, <code>CPI_2 = 1,0</code>.</li>
+                </ul>
+                Hãy tính tốc độ MIPS của từng máy và kết luận máy nào có hiệu năng cao hơn (nhanh hơn bao nhiêu lần), trình bày rõ từng bước lập luận.
+              </li>
+              <li>Một chương trình khác gồm 40% lệnh số học (<code>CPI = 1</code>), 35% lệnh đọc/ghi bộ nhớ (<code>CPI = 3</code>) và 25% lệnh rẽ nhánh (<code>CPI = 2</code>). Tính <code>CPI_tb</code> của chương trình đó rồi dùng <em>Máy tính Hiệu năng CPU</em> ở trên để kiểm tra thời gian chạy khi <code>IC = 2000 triệu lệnh</code>, <code>f_0 = 2,5 GHz</code>.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-2-1-2">
+            <div class="ex-head"><h4>Bài tập 2.1.2: Tư duy bản chất MIPS/CPI &amp; phân loại hệ thống</h4><span class="chip time">15 phút</span><span class="chip">Tư duy bản chất</span></div>
+            <ol>
+              <li><strong>Không dùng công thức thuộc lòng</strong>, hãy lập luận bằng lời (từ số xung/giây và thời gian 1 chu kỳ) cho bài toán: CPU có <code>f_0 = 4 GHz</code> đạt tốc độ <code>800 MIPS</code> → hỏi <code>CPI</code> trung bình bằng bao nhiêu?</li>
+              <li>Giải thích ngắn gọn: (a) Tại sao hai chiếc điện thoại Android của hai hãng khác nhau, thiết kế chip khác nhau nhưng vẫn cài và chạy chung được cùng một file ứng dụng? (b) Tại sao CPU cá nhân hiện nay dừng ở 64-bit và tăng số lõi (Multicore) thay vì lên 128-bit?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <!-- QUIZ BÀI 2.1 -->
+          <div class="quiz" data-quiz="kientruc1">
+            <h3>Quiz Bài 2.1: Kiến trúc Máy tính — Giới thiệu chung &amp; Hiệu năng</h3>
+            <p class="muted small">6 câu hỏi kiểm tra kiến thức cốt lõi về kiến trúc máy tính và hiệu năng CPU. Đạt từ 80% (ít nhất 5/6 câu) để hoàn thành bài học.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-2.html"><span>← Quay lại</span><b>Tổng quan Kiến trúc máy tính</b></a>
+          <a class="pager-link next" href="./bai-2-2.html"><span>Tiếp theo (2.2) →</span><b>Hệ thống máy tính, Ngắt &amp; Bus</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Bài 3 Phần Kiến trúc máy tính: Hệ đếm nhị phân & thập lục phân, Đại số Boolean, cổng logic, mạch tổ hợp (MUX, Decoder, Full Adder), mạch dãy (Flip-Flop, Thanh ghi), biểu diễn số nguyên mã Bù 2, cộng trừ và tràn số (Overflow)." />
+    <link rel="icon" href="data:," />
+    <title>Bài 2.3: Hệ đếm, Logic số &amp; Số học Số nguyên (Bù 2) — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 37 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý &amp; đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" class="active" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux &amp; Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Đừng ỷ lại vào máy tính bấm tay khi đổi nhị phân. Hãy tự nhẩm các lũy thừa 2<sup>0</sup>…2<sup>16</sup> và thử trực tiếp 3 phòng thí nghiệm tương tác trong bài.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <a href="./bai-2.html">Bài 02: Kiến trúc máy tính</a>
+          <span aria-hidden="true">/</span>
+          <span>Bài 3: Hệ đếm, Logic số &amp; Số nguyên Bù 2</span>
+        </div>
+
+        <section class="module" id="bai-2-3">
+          <div class="mod-head">
+            <div>
+              <h2>Bài 3 (Kiến trúc Máy tính): Hệ đếm, Logic số &amp; Số học Số nguyên</h2>
+              <p class="mod-sub">Từ các bit nhị phân 0/1 và cổng logic cơ bản tạo thành mạch cộng số học, thanh ghi lưu trữ, cách máy tính biểu diễn số âm bằng mã Bù 2 và cội nguồn của lỗi tràn số nguyên (Integer Overflow).</p>
+            </div>
+          </div>
+
+          <!-- PHẦN I: HỆ ĐẾM & ĐƠN VỊ DỮ LIỆU -->
+          <div class="card">
+            <h3>I. Hệ đếm &amp; Đơn vị Dữ liệu trong Máy tính</h3>
+            <p>Máy tính điện tử được xây dựng từ các phần tử có <strong>2 trạng thái ổn định</strong> (ví dụ điện áp <code>0V</code> ứng với <code>0</code>, <code>5V</code> ứng với <code>1</code>). Vì vậy mọi dữ liệu lẫn lệnh máy bên trong đều mã hóa bằng <strong>nhị phân</strong>. Ta làm việc với 3 hệ đếm:</p>
+            <ul>
+              <li><strong>Hệ thập phân (Cơ số 10):</strong> Do con người sử dụng hằng ngày.</li>
+              <li><strong>Hệ nhị phân (Cơ số 2 — <code>0, 1</code>):</strong> Hệ đếm duy nhất dùng bên trong máy tính. Dùng <code>n</code> bit biểu diễn được <strong>2<sup>n</sup></strong> giá trị khác nhau (từ <code>0</code> đến <code>2<sup>n</sup> − 1</code>).</li>
+              <li><strong>Hệ thập lục phân / Hex (Cơ số 16 — <code>0…9, A…F</code>):</strong> Chỉ dùng cho <em>con người</em> viết gọn dãy nhị phân dài — <strong>mỗi chữ số Hex thay cho đúng 1 nhóm 4 bit</strong> (ví dụ <code>1011 0011₂ = B3₁₆</code>, <code>1111 1111₂ = FF₁₆</code>). Bên trong máy tính không chạy bằng số Hex.</li>
+            </ul>
+
+            <h4>1. Đơn vị dữ liệu &amp; Quy ước truyền thống vs. IEC</h4>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Đơn vị</th><th>Quy ước truyền thống (hệ 2)</th><th>Quy ước IEC mới (chắc chắn 2<sup>10</sup>)</th><th>Ghi chú</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>bit (b)</strong></td><td>1 chữ số nhị phân (<code>0</code> hoặc <code>1</code>)</td><td>bit</td><td>Đơn vị thông tin nhỏ nhất (<em>binary digit</em>).</td></tr>
+                  <tr><td><strong>Byte (B)</strong></td><td>8 bit</td><td>Byte (B)</td><td>Đơn vị tổ chức bộ nhớ chuẩn của máy tính.</td></tr>
+                  <tr><td><strong>KB / MB / GB / TB</strong></td><td>2<sup>10</sup>, 2<sup>20</sup>, 2<sup>30</sup>, 2<sup>40</sup> Byte</td><td><strong>KiB, MiB, GiB, TiB</strong> (2<sup>10</sup>…)</td><td>Theo IEC mới, KB/MB/GB viết theo 10<sup>3</sup>, 10<sup>6</sup>, 10<sup>9</sup> (hay gặp trên nhãn ổ cứng/SSD).</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4>2. Ba cách chuyển đổi nhanh Thập phân ↔ Nhị phân</h4>
+            <ul>
+              <li><strong>Chia 2 lấy dư:</strong> Chia liên tiếp cho 2 tới khi thương bằng 0, ghép các số dư từ dưới lên. (Phần lẻ sau dấu phẩy thì <em>nhân 2 lấy phần nguyên</em> từ trên xuống; nhiều số lẻ như <code>0,1</code> sẽ lặp vô hạn nên phải xấp xỉ.)</li>
+              <li><strong>Phân tích tổng lũy thừa 2<sup>i</sup> (nhanh cho số lớn):</strong> Thuộc bảng <code>1, 2, 4, 8, 16, 32, 64, 128, 256…</code> (2<sup>0</sup> đến 2<sup>16</sup>). Ví dụ: <code>105 = 64 + 32 + 8 + 1 = 2⁶ + 2⁵ + 2³ + 2⁰ → 01101001₂</code>.</li>
+              <li><strong>Mẹo trừ từ 2<sup>n</sup> − 1:</strong> Ví dụ đổi <code>250</code> sang 8-bit: biết <code>255 = 11111111₂</code>, chỉ cần trừ <code>5 = 4 + 1</code> (tắt bit 2<sup>2</sup> và 2<sup>0</sup>) → <code>11111010₂</code>!</li>
+            </ul>
+          </div>
+
+          <!-- PHẦN II: LOGIC SỐ, MẠCH TỔ HỢP & MẠCH DÃY -->
+          <div class="card">
+            <h3>II. Cơ bản về Logic số, Mạch tổ hợp &amp; Mạch dãy</h3>
+            <h4>1. Đại số Boolean &amp; 6 cổng logic cơ bản</h4>
+            <p>Biến logic chỉ nhận <code>0</code> (Sai) hoặc <code>1</code> (Đúng). Thứ tự ưu tiên phép toán: <strong>NOT → AND → OR</strong>. Trong đó 3 cổng mở rộng là <code>NAND</code> (đảo của AND), <code>NOR</code> (đảo của OR) và <code>XOR</code> (cộng modulo 2 / so sánh tương đương: 2 bit <strong>giống nhau → 0</strong>, <strong>khác nhau → 1</strong>).</p>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>A</th><th>B</th><th>AND (A·B)</th><th>OR (A+B)</th><th>NAND</th><th>NOR</th><th>XOR (A⊕B)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                  <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                  <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                  <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout info">
+              <span class="ct">Ý nghĩa thực tiễn của Định lý De Morgan</span>
+              <p><code>NOT(A · B) = NOT(A) + NOT(B)</code> &nbsp;và&nbsp; <code>NOT(A + B) = NOT(A) · NOT(B)</code>.<br />
+              Nhờ De Morgan, kỹ sư phần cứng có thể <strong>dùng duy nhất cổng NAND (hoặc duy nhất cổng NOR)</strong> để chế tạo thay thế mọi cổng logic khác (NOT, AND, OR) — đơn giản hóa dây chuyền sản xuất chip.</p>
+            </div>
+
+            <h4>2. Mạch tổ hợp (Combinational — KHÔNG nhớ)</h4>
+            <p>Đầu ra của <strong>mạch tổ hợp</strong> chỉ phụ thuộc vào <em>giá trị đầu vào ở thời điểm hiện tại</em> (không phụ thuộc quá khứ). Một mạch tổ hợp có 3 cách mô tả tương đương: <strong>Bảng chân lý</strong>, <strong>Sơ đồ cổng logic</strong> và <strong>Phương trình Boolean</strong>. Ba mạch ứng dụng cốt lõi trong CPU:</p>
+            <ul>
+              <li><strong>Bộ chọn kênh (Multiplexer — MUX):</strong> Có <strong>2<sup>n</sup> đầu vào dữ liệu</strong> và <strong>n đầu vào chọn (Select)</strong> → nối duy nhất 1 đầu vào ra cổng <code>F</code> theo tổ hợp bit chọn (ngược lại là <em>Demultiplexer</em> — phân kênh).</li>
+              <li><strong>Bộ giải mã (Decoder):</strong> Có <strong>n đầu vào</strong> và <strong>2<sup>n</sup> đầu ra</strong>; mỗi tổ hợp đầu vào kích hoạt duy nhất 1 đầu ra tích cực (ngược lại là <em>Encoder</em> — mã hóa).</li>
+              <li><strong>Bộ cộng nhị phân (Adder) — Cầu nối từ Logic sang Số học:</strong>
+                <ul>
+                  <li><strong>Bộ cộng bán phần 1-bit (Half Adder):</strong> Cộng 2 bit <code>A, B</code> → tổng <code>S = A ⊕ B</code> (cổng XOR), nhớ ra <code>C_out = A · B</code> (cổng AND).</li>
+                  <li><strong>Bộ cộng toàn phần 1-bit (Full Adder):</strong> Thêm đầu vào nhớ từ cột trước <code>C_in</code> để cộng trọn 3 bit <code>(A, B, C_in) → (S, C_out)</code>.</li>
+                  <li><strong>Bộ cộng n-bit (Ripple-Carry):</strong> Ghép nối tiếp <code>n</code> bộ Full Adder — bit nhớ <code>C_out</code> của cột trước nối sang <code>C_in</code> của cột kế tiếp (giống cộng giấy bút). Ghép 4 bộ 8-bit được bộ cộng 32-bit!</li>
+                </ul>
+              </li>
+            </ul>
+
+            <!-- MÔ PHỎNG ĐỘNG 1: BỘ CỘNG 4-BIT RIPPLE-CARRY -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: Bộ cộng 4-bit nối tiếp (Carry Ripple từ FA₀ → FA₃)</h4>
+              <p class="muted small">Bấm vào từng bit <code>A</code>, <code>B</code> để bật/tắt <code>0/1</code>, rồi bấm <strong>Chạy lan truyền bit nhớ</strong> để xem từng Full Adder tính <code>S</code> và đẩy bit nhớ <code>C</code> sang tầng bên trái.</p>
+              <figure class="lesson-fig">
+                <svg id="adderSvg" viewBox="0 0 800 248" role="img" aria-label="Sơ đồ bộ cộng 4 bit nối tiếp gồm 4 khối Full Adder từ FA0 đến FA3">
+                  <defs>
+                    <marker id="arrAdd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <!-- 4 Full Adder blocks: FA3 (left) -> FA0 (right) -->
+                  <rect id="faBox3" class="f-box-core" x="76" y="74" width="130" height="84" rx="10"></rect>
+                  <text class="f-title" x="141" y="106" text-anchor="middle">FA 3 (Bit 3)</text>
+                  <text id="faTxt3" class="f-small" x="141" y="132" text-anchor="middle">A₃ + B₃ + C₃</text>
+
+                  <rect id="faBox2" class="f-box-core" x="252" y="74" width="130" height="84" rx="10"></rect>
+                  <text class="f-title" x="317" y="106" text-anchor="middle">FA 2 (Bit 2)</text>
+                  <text id="faTxt2" class="f-small" x="317" y="132" text-anchor="middle">A₂ + B₂ + C₂</text>
+
+                  <rect id="faBox1" class="f-box-core" x="428" y="74" width="130" height="84" rx="10"></rect>
+                  <text class="f-title" x="493" y="106" text-anchor="middle">FA 1 (Bit 1)</text>
+                  <text id="faTxt1" class="f-small" x="493" y="132" text-anchor="middle">A₁ + B₁ + C₁</text>
+
+                  <rect id="faBox0" class="f-box-core" x="604" y="74" width="130" height="84" rx="10"></rect>
+                  <text class="f-title" x="669" y="106" text-anchor="middle">FA 0 (Bit 0)</text>
+                  <text id="faTxt0" class="f-small" x="669" y="132" text-anchor="middle">A₀ + B₀ + 0</text>
+
+                  <!-- Top Input labels -->
+                  <text id="faIn3" class="f-small" x="141" y="48" text-anchor="middle">A₃=0, B₃=0</text>
+                  <text id="faIn2" class="f-small" x="317" y="48" text-anchor="middle">A₂=1, B₂=1</text>
+                  <text id="faIn1" class="f-small" x="493" y="48" text-anchor="middle">A₁=1, B₁=0</text>
+                  <text id="faIn0" class="f-small" x="669" y="48" text-anchor="middle">A₀=1, B₀=1</text>
+
+                  <!-- Carry arrows right-to-left -->
+                  <line class="f-arrow" x1="774" y1="116" x2="740" y2="116" marker-end="url(#arrAdd)"></line>
+                  <text class="f-small" x="774" y="102" text-anchor="middle">C₀=0</text>
+
+                  <line class="f-arrow" x1="600" y1="116" x2="564" y2="116" marker-end="url(#arrAdd)"></line>
+                  <text id="faC1" class="f-small" x="582" y="102" text-anchor="middle">C₁=?</text>
+
+                  <line class="f-arrow" x1="424" y1="116" x2="388" y2="116" marker-end="url(#arrAdd)"></line>
+                  <text id="faC2" class="f-small" x="406" y="102" text-anchor="middle">C₂=?</text>
+
+                  <line class="f-arrow" x1="248" y1="116" x2="212" y2="116" marker-end="url(#arrAdd)"></line>
+                  <text id="faC3" class="f-small" x="230" y="102" text-anchor="middle">C₃=?</text>
+
+                  <line class="f-arrow" x1="72" y1="116" x2="34" y2="116" marker-end="url(#arrAdd)"></line>
+                  <text id="faCout" class="f-title" x="38" y="100" text-anchor="middle">C=?</text>
+
+                  <!-- Bottom Sum outputs -->
+                  <line class="f-arrow" x1="141" y1="160" x2="141" y2="196" marker-end="url(#arrAdd)"></line>
+                  <text id="faS3" class="f-title" x="141" y="224" text-anchor="middle">S₃ = ?</text>
+
+                  <line class="f-arrow" x1="317" y1="160" x2="317" y2="196" marker-end="url(#arrAdd)"></line>
+                  <text id="faS2" class="f-title" x="317" y="224" text-anchor="middle">S₂ = ?</text>
+
+                  <line class="f-arrow" x1="493" y1="160" x2="493" y2="196" marker-end="url(#arrAdd)"></line>
+                  <text id="faS1" class="f-title" x="493" y="224" text-anchor="middle">S₁ = ?</text>
+
+                  <line class="f-arrow" x1="669" y1="160" x2="669" y2="196" marker-end="url(#arrAdd)"></line>
+                  <text id="faS0" class="f-title" x="669" y="224" text-anchor="middle">S₀ = ?</text>
+
+                  <!-- Animated ripple carry dot -->
+                  <circle id="faDot" class="anim-dot" cx="774" cy="116" r="7" opacity="0"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="addNumA">Số A (0–15)</label>
+                  <input id="addNumA" type="number" min="0" max="15" value="7" />
+                </div>
+                <div class="field">
+                  <label for="addNumB">Số B (0–15)</label>
+                  <input id="addNumB" type="number" min="0" max="15" value="5" />
+                </div>
+                <button class="btn btn--primary" id="adderRunBtn" type="button">Chạy lan truyền bit nhớ</button>
+              </div>
+              <div class="stack-log" id="adderLog">Nhập A, B (0–15) rồi bấm <strong>Chạy lan truyền bit nhớ</strong> để xem bộ cộng 4-bit cộng từ phải sang trái.</div>
+            </div>
+
+            <h4>3. Mạch dãy (Sequential — CÓ nhớ) &amp; Thanh ghi</h4>
+            <p>Khác với mạch tổ hợp, <strong>mạch dãy có khả năng nhớ trạng thái</strong> — đầu ra phụ thuộc vào cả đầu vào hiện tại lẫn trạng thái quá khứ, đồng bộ theo <strong>xung nhịp (Clock)</strong>. Phần tử nhớ cơ bản nhất là <strong>Flip-Flop (mạch lật, lưu 1 bit)</strong>:</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Loại Flip-Flop</th><th>Hoạt động khi có xung Clock</th><th>Điểm đáng nhớ</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>SR-FF</strong></td><td><code>00</code>: giữ nguyên; <code>01</code>: đặt 0; <code>10</code>: đặt 1; <code>11</code>: <em>không xác định</em>.</td><td>Nền tảng cơ bản nhưng bị trạng thái cấm <code>11</code>.</td></tr>
+                  <tr><td><strong>JK-FF</strong></td><td>Giống SR-FF nhưng <code>11</code>: <strong>đảo trạng thái</strong> (<code>Qₙ₊₁ = Q̄ₙ</code>).</td><td>Khắc phục triệt để trạng thái không xác định của SR-FF.</td></tr>
+                  <tr><td><strong>D-FF</strong></td><td>1 đầu vào <code>D</code>: khi có xung Clock, <code>Qₙ₊₁ = Dₙ</code> (chép D ra Q).</td><td>Dùng trực tiếp để ghép thành <strong>Thanh ghi (Register)</strong>!</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Ghép song song 8 Flip-Flop D thành <strong>Thanh ghi 8-bit</strong> (nạp/đọc đồng thời khi có xung Clock); ghép nối tiếp tạo thành <strong>Thanh ghi dịch (Shift Register)</strong> đẩy bit sang trái hoặc phải. Về bản chất, bộ nhớ RAM dung lượng hàng GB chính là tập hợp hàng tỷ ô nhớ hoạt động tương tự thanh ghi.</p>
+          </div>
+
+          <!-- PHẦN III: BIỂU DIỄN SỐ NGUYÊN & MÃ BÙ 2 -->
+          <div class="card">
+            <h3>III. Biểu diễn Số nguyên Không dấu &amp; Có dấu (Mã Bù 2)</h3>
+            <p>Khác với toán học (vô hạn chữ số), máy tính có số bit <strong>hữu hạn</strong> (8, 16, 32, 64 bit) nên mọi kiểu số đều có <strong>dải biểu diễn giới hạn</strong>. Bản thân CPU không tự biết một chuỗi bit là không dấu hay có dấu — ý nghĩa do kiểu dữ liệu lập trình viên khai báo quyết định.</p>
+
+            <h4>1. Số nguyên không dấu (Unsigned, n bit)</h4>
+            <p>Biểu diễn các giá trị từ <strong>0 đến 2<sup>n</sup> − 1</strong> (8-bit: <code>0…255</code>; 16-bit: <code>0…65.535</code>). Khi vượt quá cực đại (ví dụ <code>255 + 1</code> trên 8-bit), bit nhớ tràn ra ngoài (<strong>Carry Out = 1</strong>) và giá trị 8-bit <strong>quay vòng về 0</strong>.</p>
+
+            <h4>2. Số nguyên có dấu (Signed, n bit) — Mã Bù 2 (Two's Complement)</h4>
+            <p>Máy tính <strong>không dùng</strong> cách biểu diễn "bit đầu làm dấu + phần sau là độ lớn" (vì cộng <code>+a</code> và <code>−a</code> không tự ra <code>0</code>). Thay vào đó, máy tính dùng <strong>Mã Bù 2</strong>:</p>
+            <ul>
+              <li><strong>Bù 1 của A:</strong> Đảo toàn bộ các bit (<code>0 → 1</code>, <code>1 → 0</code>), tương ứng <code>(2<sup>n</sup> − 1) − A</code>.</li>
+              <li><strong>Bù 2 của A:</strong> Bằng <strong>Bù 1 + 1</strong>, tương ứng <code>2<sup>n</sup> − A</code>. Vì <code>A + Bù2(A) = 2<sup>n</sup></code> (n bit kết quả bằng <code>0</code> nếu bỏ bit nhớ ngoài), nên <strong class="k">Bù 2 của A chính là −A</strong>. Phép đảo dấu trong máy tính thực chất là <em>lấy Bù 2</em>!</li>
+              <li><strong>Quy tắc biểu diễn:</strong> Số dương viết bình thường (bit trái nhất luôn là <code>0</code>). Muốn biểu diễn số âm <code>−X</code>: viết số dương <code>+X</code> trước, rồi lấy <strong>Bù 2</strong> (bit trái nhất tự động thành <code>1</code>).</li>
+              <li><strong>Công thức tổng quát:</strong> <code>A = −aₙ₋₁·2<sup>n−1</sup> + Σ aᵢ·2<sup>i</sup></code> (với <code>i = 0…n−2</code>).</li>
+              <li><strong>Dải biểu diễn n-bit có dấu:</strong> Từ <strong>−2<sup>n−1</sup></strong> đến <strong>+(2<sup>n−1</sup> − 1)</strong> (8-bit: <code>−128…+127</code>; 16-bit: <code>−32.768…+32.767</code>).</li>
+            </ul>
+
+            <div class="callout warn">
+              <span class="ct">Ba đặc tính "lạ" của Mã Bù 2 (8-bit) rất hay bị hỏi &amp; gây bug</span>
+              <p><strong>1) Duy nhất một số 0:</strong> <code>00000000</code> thuộc nửa dương; lấy Bù 2 của 0 vẫn ra 0 (không có <code>−0</code>).<br />
+              <strong>2) Bất đối xứng (có −128 nhưng không có +128):</strong> Lấy Bù 2 của <code>−128</code> (<code>10000000</code>) quay về <strong>chính nó là −128</strong>! Trong lập trình, <code>y = -128; y = -y;</code> trên 8-bit vẫn ra <code>-128</code>.<br />
+              <strong>3) Mở rộng bit (8 → 16 → 32 bit):</strong> Số không dấu dùng <strong>Zero-Extend</strong> (thêm <code>0</code> bên trái). Số có dấu dùng <strong>Sign-Extend</strong> (nhân bản bit dấu bên trái: dương thêm <code>0</code>, âm thêm <code>1</code> — ví dụ <code>−19</code> từ <code>11101101</code> thành <code>11111111 11101101</code>).</p>
+            </div>
+
+            <!-- MÔ PHỎNG ĐỘNG 2: VÒNG TRÒN SỐ HỌC 8-BIT & BỘ ĐỔI BÙ 2 -->
+            <div class="tool">
+              <h4>Phòng thí nghiệm trực quan: Trục số tròn 8-bit Bù 2 &amp; Sign-Extend</h4>
+              <p class="muted small">Kéo giá trị hoặc bấm <strong>+1 / −1 / Đảo dấu (Bù 2)</strong> để xem kim chỉ quay trên vòng tròn số học 8-bit — đặc biệt hãy thử <code>+127</code> bấm <code>+1</code> và <code>−128</code> bấm <code>Đảo dấu</code>!</p>
+              <div class="stack-layout">
+                <figure class="lesson-fig" style="margin:0;">
+                  <svg id="ringSvg" viewBox="0 0 280 280" role="img" aria-label="Vòng tròn số học 8 bit có dấu từ -128 đến +127">
+                    <circle cx="140" cy="140" r="96" fill="none" stroke="var(--color-rule-2)" stroke-width="14"></circle>
+                    <!-- Boundary tick at bottom (-128 / +127 overflow seam) -->
+                    <line x1="140" y1="226" x2="140" y2="250" stroke="var(--color-bad)" stroke-width="3"></line>
+                    <text class="f-small" x="140" y="28" text-anchor="middle">0 (00000000)</text>
+                    <text class="f-small" x="256" y="144" text-anchor="middle">+64</text>
+                    <text class="f-small" x="24" y="144" text-anchor="middle">−64</text>
+                    <text class="f-small" x="196" y="264" text-anchor="middle">+127</text>
+                    <text class="f-small" x="84" y="264" text-anchor="middle">−128</text>
+                    <!-- Pointer hand -->
+                    <line id="ringHand" x1="140" y1="140" x2="140" y2="54" stroke="var(--color-accent-strong)" stroke-width="3" stroke-linecap="round"></line>
+                    <circle id="ringDot" class="anim-dot" cx="140" cy="44" r="8"></circle>
+                    <circle cx="140" cy="140" r="40" fill="var(--color-paper-2)" stroke="var(--color-rule-2)" stroke-width="1.5"></circle>
+                    <text id="ringVal" class="f-title" x="140" y="145" text-anchor="middle">+42</text>
+                  </svg>
+                </figure>
+                <div>
+                  <div class="tool-row">
+                    <div class="field">
+                      <label for="twosInput">Số nguyên 8-bit (−128 đến +127)</label>
+                      <input id="twosInput" type="number" min="-128" max="127" value="42" />
+                    </div>
+                  </div>
+                  <div class="tool-row" style="margin-top:8px;">
+                    <button class="btn" id="twosMinusBtn" type="button">− 1</button>
+                    <button class="btn btn--primary" id="twosPlusBtn" type="button">+ 1</button>
+                    <button class="btn" id="twosNegBtn" type="button">Đảo dấu (Bù 2)</button>
+                    <button class="ghost-btn" id="twosEdgeBtn" type="button">Thử +127</button>
+                  </div>
+                  <div class="out-grid" style="margin-top:12px;">
+                    <div class="out-cell"><span>Nhị phân 8-bit (Bù 2)</span><b id="outTwosBin">—</b></div>
+                    <div class="out-cell"><span>Hex 8-bit</span><b id="outTwosHex">—</b></div>
+                    <div class="out-cell"><span>Bù 1 (Đảo bit)</span><b id="outTwosOnes">—</b></div>
+                    <div class="out-cell"><span>Sign-Extend 16-bit</span><b id="outTwosExt">—</b></div>
+                  </div>
+                  <div class="stack-log" id="twosLog" style="margin-top:10px;">Thử bấm <strong>+ 1</strong> từ +127 để thấy hiện tượng quay vòng tràn số sang −128!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHẦN IV: CỘNG TRỪ SỐ NGUYÊN & TRÀN SỐ (OVERFLOW) -->
+          <div class="card">
+            <h3>IV. Phép Cộng, Phép Trừ Số nguyên &amp; Lỗi Tràn số (Overflow)</h3>
+            <h4>1. Quy tắc Cộng 2 số nguyên có dấu n-bit (Bù 2)</h4>
+            <ul>
+              <li><strong>Bỏ qua hoàn toàn bit nhớ ra ngoài (<code>Carry Out</code>)!</strong> (Trái ngược với cộng không dấu, nơi <code>Carry Out = 1</code> báo tràn nhớ.)</li>
+              <li><strong>Cộng 2 số khác dấu:</strong> Kết quả <strong>luôn luôn đúng</strong>, không bao giờ xảy ra tràn số (vì <code>|A + B| ≤ max(|A|, |B|)</code>).</li>
+              <li><strong>Cộng 2 số cùng dấu:</strong> Nếu kết quả <em>cùng dấu</em> với 2 số hạng → <strong>Đúng</strong>. Nếu kết quả <em>đổi dấu ngược lại</em> (<strong>Dương + Dương → Âm</strong> hoặc <strong>Âm + Âm → Dương</strong>) → <strong>TRÀN SỐ (Overflow)</strong> vì tổng vượt khỏi <code>[−2<sup>n−1</sup>, 2<sup>n−1</sup> − 1]</code>!</li>
+            </ul>
+
+            <div class="callout danger">
+              <span class="ct">Cảnh báo An ninh mạng: Lỗi Tràn số nguyên (Integer Overflow)</span>
+              <p>Thử trên C++ với kiểu <code>short</code> (16-bit có dấu, tối đa <code>+32.767</code>): phép cộng <code>32767 + 6</code> cho ra <strong><code>−32763</code></strong> mà <strong>máy tính không hề báo lỗi</strong>! Trong thực tế, nếu chương trình kiểm tra số dư tài khoản hoặc tính kích thước cấp phát bộ nhớ <code>malloc(size + header)</code> mà bị tràn số nguyên, kẻ tấn công có thể qua mặt bước kiểm tra hoặc gây tràn bộ đệm.</p>
+            </div>
+
+            <h4>2. Phép Trừ = Phép Cộng với Bù 2 (X − Y = X + (~Y) + 1)</h4>
+            <p>Để tính <code>X − Y</code>, máy tính chỉ cần lấy <strong>Bù 2 của Y</strong> rồi cộng với <code>X</code>. Về mặt phần cứng, không cần thiết kế bộ trừ riêng: chỉ cần nối thêm hàng <strong>cổng NOT</strong> đảo bit <code>Y</code> (tạo Bù 1) và cấp <strong><code>C_in = 1</code></strong> vào ngay bộ cộng sẵn có!</p>
+
+            <!-- MÔ PHỎNG ĐỘNG 3: MÁY CỘNG / TRỪ 8-BIT BÙ 2 -->
+            <div class="tool">
+              <h4>Phòng thí nghiệm Cộng / Trừ 8-bit Bù 2 &amp; Phát hiện Overflow</h4>
+              <p class="muted small">Thử các phép cộng/trừ 8-bit có dấu (hoặc chọn sẵn các ca kinh điển) để xem biểu diễn nhị phân từng bit, <code>Carry Out</code> và cờ <strong>Overflow</strong>.</p>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="asX">Số X (−128..127)</label>
+                  <input id="asX" type="number" min="-128" max="127" value="75" />
+                </div>
+                <div class="field">
+                  <label for="asOp">Phép toán</label>
+                  <select id="asOp">
+                    <option value="add">Cộng (X + Y)</option>
+                    <option value="sub">Trừ (X − Y = X + ~Y + 1)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="asY">Số Y (−128..127)</label>
+                  <input id="asY" type="number" min="-128" max="127" value="82" />
+                </div>
+                <button class="btn btn--primary" id="asCalcBtn" type="button">Tính trên ALU 8-bit</button>
+              </div>
+              <div class="tool-row">
+                <button class="ghost-btn" type="button" data-as-preset="75,add,82">Mẫu: 75 + 82 (Tràn dương)</button>
+                <button class="ghost-btn" type="button" data-as-preset="-80,add,-67">Mẫu: −80 + (−67) (Tràn âm)</button>
+                <button class="ghost-btn" type="button" data-as-preset="97,add,-52">Mẫu: 97 + (−52) (Khác dấu)</button>
+                <button class="ghost-btn" type="button" data-as-preset="40,sub,65">Mẫu: 40 − 65 (Phép trừ)</button>
+              </div>
+              <div class="tool-err" id="asErr">Vui lòng nhập X và Y là số nguyên trong đoạn [−128, 127].</div>
+              <div class="tool-out" id="asOut">
+                <div class="out-grid">
+                  <div class="out-cell"><span>X (8-bit Bù 2)</span><b id="outAsX">—</b></div>
+                  <div class="out-cell"><span id="lblAsY">Y (8-bit Bù 2)</span><b id="outAsY">—</b></div>
+                  <div class="out-cell"><span>Kết quả 8-bit (ALU)</span><b id="outAsRes">—</b></div>
+                  <div class="out-cell"><span>Carry Out / Overflow</span><b id="outAsFlags">—</b></div>
+                </div>
+                <div class="stack-log" id="asLog" style="margin-top:10px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BÀI TẬP THỰC HÀNH -->
+          <div class="ex" data-exercise="ex-2-3-1">
+            <div class="ex-head"><h4>Bài tập 2.3.1: Đổi nhị phân/Hex &amp; Biểu diễn Bù 2 không cần máy tính</h4><span class="chip time">15 phút</span><span class="chip">Tính nhẩm</span></div>
+            <ol>
+              <li>Dùng mẹo phân tích <code>2<sup>i</sup></code> hoặc trừ từ <code>2<sup>n</sup> − 1</code> để tự nhẩm đổi các số sau sang nhị phân 8-bit và viết gọn sang Hex: <code>60</code>, <code>105</code>, <code>250</code>.</li>
+              <li>Tìm biểu diễn 8-bit mã Bù 2 của <code>−52</code> và <code>−80</code>, sau đó mở rộng dấu (<em>Sign-Extend</em>) cả hai số lên 16-bit và viết dưới dạng Hex. Dùng phòng thí nghiệm Bù 2 ở trên để đối chiếu.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-2-3-2">
+            <div class="ex-head"><h4>Bài tập 2.3.2: Giải thích Tràn số nguyên (Overflow) trên 8-bit &amp; 16-bit</h4><span class="chip time">15 phút</span><span class="chip">Phân tích nhị phân</span></div>
+            <ol>
+              <li>Thực hiện phép cộng 8-bit có dấu <code>(+75) + (+82)</code> bằng tay theo nhị phân. Giải thích vì sao kết quả ra số âm <code>−99</code> dù bit <code>Carry Out = 0</code>.</li>
+              <li>Một biến <code>short</code> (16-bit có dấu) đang mang giá trị <code>32767</code>. Khi cộng thêm <code>6</code>, giải thích theo nhị phân 16-bit vì sao kết quả in ra là <code>−32763</code> mà chương trình không báo lỗi.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <!-- QUIZ BÀI 2.3 -->
+          <div class="quiz" data-quiz="kientruc3">
+            <h3>Quiz Bài 2.3: Hệ đếm, Logic số &amp; Số nguyên Bù 2</h3>
+            <p class="muted small">6 câu hỏi kiểm tra nắm vững hệ đếm, mạch số và số học Bù 2. Đạt từ 80% (ít nhất 5/6 câu) để hoàn thành bài học.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-2-2.html"><span>← Bài trước (2.2)</span><b>Hệ thống máy tính, Ngắt &amp; Bus</b></a>
+          <a class="pager-link next" href="./bai-2-4.html"><span>Tiếp theo (2.4) →</span><b>Nhân, Chia &amp; IEEE 754</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

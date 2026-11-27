@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Bài 4 Phần Kiến trúc máy tính: Thuật toán nhân và chia số nguyên (dịch-cộng C|A|Q, Booth, dịch-trừ hồi phục) và chuẩn biểu diễn số thực dấu phẩy động IEEE 754 (32-bit, 64-bit, giá trị đặc biệt và phép toán)." />
+    <link rel="icon" href="data:," />
+    <title>Bài 2.4: Nhân, Chia Số nguyên &amp; Số dấu phẩy động IEEE 754 — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 40 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý &amp; đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" class="active" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux &amp; Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Thuật toán nhân/chia bằng thanh ghi <code>C|A|Q</code> và chuẩn <code>IEEE 754</code> rất khó hình dung nếu chỉ đọc chữ. Hãy chạy từng bước trên cả 3 mô phỏng trong bài.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <a href="./bai-2.html">Bài 02: Kiến trúc máy tính</a>
+          <span aria-hidden="true">/</span>
+          <span>Bài 4: Nhân, Chia &amp; Số dấu phẩy động IEEE 754</span>
+        </div>
+
+        <section class="module" id="bai-2-4">
+          <div class="mod-head">
+            <div>
+              <h2>Bài 4 (Kiến trúc Máy tính): Phép Nhân, Phép Chia &amp; Số dấu phẩy động IEEE 754</h2>
+              <p class="mod-sub">Cách ALU thực hiện phép nhân và phép chia số nguyên chỉ bằng cộng, trừ và dịch bit; cùng toàn bộ cơ chế biểu diễn và tính toán số thực theo chuẩn IEEE 754.</p>
+            </div>
+          </div>
+
+          <!-- PHẦN I: PHÉP NHÂN SỐ NGUYÊN -->
+          <div class="card">
+            <h3>I. Phép Nhân Số nguyên (Cộng &amp; Dịch phải trên <code>C | A | Q</code>)</h3>
+            <p>Khi nhân nhị phân bằng tay (ví dụ <code>11 × 13 = 1011₂ × 1101₂</code>): mỗi bit của số nhân bằng <code>1</code> cho tích riêng phần bằng số bị nhân, bằng <code>0</code> cho <code>0</code>; mỗi tích riêng phần sau dịch trái 1 bit (tương đương <strong>dịch phải tổng hiện tại</strong>). Cuối cùng, phép nhân chỉ gồm <strong>Cộng + Dịch bit</strong>!</p>
+            <ul>
+              <li><strong>Độ rộng kết quả (2n bit):</strong> Nhân hai số nguyên <code>n</code> bit cho tích dài tối đa <strong>2n bit</strong> và <em>không bao giờ tràn</em> vì <code>(2<sup>n</sup> − 1)<sup>2</sup> &lt; 2<sup>2n</sup> − 1</code>. (Nếu trong C/C++ nhân hai biến <code>short</code> 16-bit rồi gán ngược vào biến <code>short</code> 16-bit, 16 bit cao bị cắt bỏ sẽ gây tràn số!)</li>
+              <li><strong>Thuật toán nhân không dấu (n vòng lặp):</strong> Dùng 3 thanh ghi <code>n</code>-bit là <code>M</code> (số bị nhân), <code>Q</code> (số nhân), <code>A = 0</code>, và thanh ghi 1-bit <code>C = 0</code> (nhận <code>C_out</code>). Lặp <code>n</code> lần:
+                <ol>
+                  <li>Xét bit phải nhất <code>Q₀</code>: nếu <code>Q₀ = 1</code> → cộng <code>A ← A + M</code> (nhớ sang <code>C</code>); nếu <code>Q₀ = 0</code> → không cộng.</li>
+                  <li><strong>Dịch phải liên hoàn <code>[C | A | Q]</code> đi 1 bit</strong> (đưa <code>0</code> vào <code>C</code>, <code>C → Aₙ₋₁</code>, <code>A₀ → Qₙ₋₁</code>).</li>
+                </ol>
+                Kết thúc <code>n</code> vòng: <strong>Tích 2n bit nằm trọn trong cặp thanh ghi <code>A | Q</code></strong>!
+              </li>
+            </ul>
+
+            <!-- MÔ PHỎNG ĐỘNG 1: BỘ NHÂN 4-BIT DỊCH-CỘNG -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: Bộ nhân 4-bit không dấu (C | A | Q)</h4>
+              <p class="muted small">Quan sát trực tiếp 4 vòng lặp dịch–cộng: khi <code>Q₀ = 1</code>, bộ cộng nạp <code>A + M</code>; sau đó toàn bộ <code>C → A → Q</code> dịch phải 1 bit.</p>
+              <figure class="lesson-fig">
+                <svg id="mulSvg" viewBox="0 0 800 250" role="img" aria-label="Mô phỏng bộ nhân 4 bit với các thanh ghi M, C, A, Q và bộ cộng ALU">
+                  <defs>
+                    <marker id="arrMul" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <!-- M register & Adder -->
+                  <rect id="mBoxM" class="f-box-in" x="40" y="20" width="220" height="58" rx="10"></rect>
+                  <text class="f-small" x="150" y="42" text-anchor="middle">Thanh ghi M (Số bị nhân)</text>
+                  <text id="mValM" class="f-title" x="150" y="66" text-anchor="middle">1011 (11)</text>
+
+                  <rect id="mBoxAdd" class="f-box-out" x="340" y="20" width="220" height="58" rx="10"></rect>
+                  <text class="f-title" x="450" y="46" text-anchor="middle">BỘ CỘNG (A + M)</text>
+                  <text id="mValOp" class="f-small" x="450" y="66" text-anchor="middle">Chờ xét Q₀…</text>
+
+                  <rect class="f-box-plain" x="620" y="20" width="140" height="58" rx="10"></rect>
+                  <text class="f-small" x="690" y="42" text-anchor="middle">Vòng lặp</text>
+                  <text id="mValStep" class="f-title" x="690" y="66" text-anchor="middle">0 / 4</text>
+
+                  <!-- C | A | Q Shift Row -->
+                  <rect id="mBoxC" class="f-box-plain" x="40" y="138" width="90" height="68" rx="10"></rect>
+                  <text class="f-small" x="85" y="162" text-anchor="middle">C (1 bit)</text>
+                  <text id="mValC" class="f-title" x="85" y="188" text-anchor="middle">0</text>
+
+                  <rect id="mBoxA" class="f-box-core" x="156" y="138" width="268" height="68" rx="10"></rect>
+                  <text class="f-small" x="290" y="162" text-anchor="middle">Thanh ghi A (4 bit cao của tích)</text>
+                  <text id="mValA" class="f-title" x="290" y="188" text-anchor="middle">0 0 0 0</text>
+
+                  <rect id="mBoxQ" class="f-box-in" x="450" y="138" width="268" height="68" rx="10"></rect>
+                  <text class="f-small" x="584" y="162" text-anchor="middle">Thanh ghi Q (Số nhân → 4 bit thấp)</text>
+                  <text id="mValQ" class="f-title" x="584" y="188" text-anchor="middle">1 1 0 1</text>
+
+                  <!-- Arrows -->
+                  <line class="f-arrow" x1="262" y1="49" x2="336" y2="49" marker-end="url(#arrMul)"></line>
+                  <line class="f-arrow" x1="450" y1="80" x2="290" y2="134" marker-end="url(#arrMul)"></line>
+                  <line class="f-arrow" x1="132" y1="172" x2="152" y2="172" marker-end="url(#arrMul)"></line>
+                  <line class="f-arrow" x1="426" y1="172" x2="446" y2="172" marker-end="url(#arrMul)"></line>
+                  <text class="f-small" x="400" y="232" text-anchor="middle">Dịch phải liên hoàn: 0 → C → A → Q (mỗi vòng đẩy bit phải nhất Q₀ ra ngoài)</text>
+                  <circle id="mDot" class="anim-dot" cx="150" cy="49" r="7" opacity="0"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="mulM">Số bị nhân M (0–15)</label>
+                  <input id="mulM" type="number" min="0" max="15" value="11" />
+                </div>
+                <div class="field">
+                  <label for="mulQ">Số nhân Q (0–15)</label>
+                  <input id="mulQ" type="number" min="0" max="15" value="13" />
+                </div>
+                <button class="btn btn--primary" id="mulStepBtn" type="button">Bước tiếp theo</button>
+                <button class="btn" id="mulAutoBtn" type="button">Tự động chạy</button>
+                <button class="ghost-btn" id="mulResetBtn" type="button">Reset</button>
+              </div>
+              <div class="stack-log" id="mulLog">Bấm <strong>Bước tiếp theo</strong> hoặc <strong>Tự động chạy</strong> để thực hiện phép nhân 11 × 13 theo từng vòng lặp.</div>
+            </div>
+
+            <h4>Nhân số nguyên có dấu (2 phương pháp)</h4>
+            <ul>
+              <li><strong>Cách 1 — Dùng lại bộ nhân không dấu:</strong> Đổi thừa số âm sang dương (lấy Bù 2) → nhân 2 số dương → hiệu chỉnh dấu tích (hai thừa số ban đầu cùng dấu giữ nguyên, khác dấu lấy Bù 2 của tích).</li>
+              <li><strong>Cách 2 — Thuật toán Booth (nhân trực tiếp Bù 2):</strong> Thêm 1 bit phụ <code>Q₋₁ = 0</code> bên phải <code>Q</code>. Mỗi vòng xét cặp 2 bit <code>(Q₀, Q₋₁)</code>: nếu <code>00</code> hoặc <code>11</code> → chỉ dịch phải; nếu <code>10</code> → <code>A ← A − M</code>; nếu <code>01</code> → <code>A ← A + M</code>; rồi dịch phải số học <code>[A | Q | Q₋₁]</code> (giữ nguyên bit dấu của <code>A</code>).</li>
+            </ul>
+          </div>
+
+          <!-- PHẦN II: PHÉP CHIA SỐ NGUYÊN -->
+          <div class="card">
+            <h3>II. Phép Chia Số nguyên (Dịch trái &amp; Trừ hồi phục trên <code>A | Q</code>)</h3>
+            <p>Phép chia số nguyên phức tạp hơn phép nhân vì trả về 2 kết quả: <strong>Thương (Quotient)</strong> và <strong>Số dư (Remainder)</strong>. Bộ chia không dấu dùng bộ cộng/trừ cùng 3 thanh ghi <code>M</code> (số chia), <code>Q</code> (số bị chia) và <code>A = 0</code>, lặp <code>n</code> lần:</p>
+            <ol>
+              <li><strong>Dịch trái liên hoàn <code>[A | Q]</code> đi 1 bit</strong> (đẩy từng bit cao của số bị chia từ <code>Q</code> sang <code>A</code>).</li>
+              <li>Thực hiện phép trừ: <strong><code>A ← A − M</code></strong> (tức <code>A + Bù2(M)</code>).</li>
+              <li>Kiểm tra dấu của <code>A</code>:
+                <ul>
+                  <li>Nếu <strong><code>A &lt; 0</code></strong> (chưa chia được): đặt bit thương <strong><code>Q₀ = 0</code></strong> và <strong>cộng hồi phục <code>A ← A + M</code></strong>.</li>
+                  <li>Nếu <strong><code>A ≥ 0</code></strong> (chia được): đặt bit thương <strong><code>Q₀ = 1</code></strong>, giữ nguyên <code>A</code>.</li>
+                </ul>
+              </li>
+            </ol>
+            <p>Sau <code>n</code> vòng: <strong>Thương nằm ở thanh ghi <code>Q</code></strong>, <strong>Số dư nằm ở thanh ghi <code>A</code></strong>.</p>
+
+            <!-- MÔ PHỎNG ĐỘNG 2: BỘ CHIA 4-BIT DỊCH TRÁI - TRỪ HỒI PHỤC -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: Bộ chia 4-bit không dấu (Dịch trái &amp; Trừ hồi phục)</h4>
+              <p class="muted small">Thử phép chia kinh điển <code>11 ÷ 3 = 3 dư 2</code> để thấy rõ từng nhịp: dịch trái <code>A ← Q</code>, trừ <code>A − M</code>, cộng hồi phục khi âm và điền bit thương vào <code>Q₀</code>.</p>
+              <figure class="lesson-fig">
+                <svg id="divSvg" viewBox="0 0 800 246" role="img" aria-label="Mô phỏng bộ chia 4 bit dịch trái và trừ hồi phục với các thanh ghi M, A, Q">
+                  <defs>
+                    <marker id="arrDiv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <rect id="dBoxM" class="f-box-in" x="40" y="20" width="220" height="58" rx="10"></rect>
+                  <text class="f-small" x="150" y="42" text-anchor="middle">Thanh ghi M (Số chia)</text>
+                  <text id="dValM" class="f-title" x="150" y="66" text-anchor="middle">0011 (3)</text>
+
+                  <rect id="dBoxAlu" class="f-box-out" x="330" y="20" width="240" height="58" rx="10"></rect>
+                  <text class="f-title" x="450" y="46" text-anchor="middle">BỘ CỘNG / TRỪ (A ∓ M)</text>
+                  <text id="dValOp" class="f-small" x="450" y="66" text-anchor="middle">Sẵn sàng dịch trái…</text>
+
+                  <rect class="f-box-plain" x="620" y="20" width="140" height="58" rx="10"></rect>
+                  <text class="f-small" x="690" y="42" text-anchor="middle">Vòng lặp</text>
+                  <text id="dValStep" class="f-title" x="690" y="66" text-anchor="middle">0 / 4</text>
+
+                  <!-- A | Q Left-Shift Row -->
+                  <rect id="dBoxA" class="f-box-core" x="96" y="136" width="276" height="68" rx="10"></rect>
+                  <text class="f-small" x="234" y="160" text-anchor="middle">Thanh ghi A (→ Số dư cuối cùng)</text>
+                  <text id="dValA" class="f-title" x="234" y="186" text-anchor="middle">0 0 0 0</text>
+
+                  <rect id="dBoxQ" class="f-box-in" x="428" y="136" width="276" height="68" rx="10"></rect>
+                  <text class="f-small" x="566" y="160" text-anchor="middle">Thanh ghi Q (Số bị chia → Thương)</text>
+                  <text id="dValQ" class="f-title" x="566" y="186" text-anchor="middle">1 0 1 1</text>
+
+                  <!-- Arrows -->
+                  <line class="f-arrow" x1="262" y1="49" x2="326" y2="49" marker-end="url(#arrDiv)"></line>
+                  <line class="f-arrow" x1="450" y1="80" x2="234" y2="132" marker-end="url(#arrDiv)"></line>
+                  <line class="f-arrow" x1="424" y1="170" x2="376" y2="170" marker-end="url(#arrDiv)"></line>
+                  <text class="f-small" x="400" y="230" text-anchor="middle">Dịch trái A ← Q · Trừ A − M · Nếu A &lt; 0 thì Q₀ = 0 &amp; hồi phục A + M; ngược lại Q₀ = 1</text>
+                  <circle id="dDot" class="anim-dot" cx="566" cy="170" r="7" opacity="0"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="divQ">Số bị chia Q (0–15)</label>
+                  <input id="divQ" type="number" min="0" max="15" value="11" />
+                </div>
+                <div class="field">
+                  <label for="divM">Số chia M (1–15)</label>
+                  <input id="divM" type="number" min="1" max="15" value="3" />
+                </div>
+                <button class="btn btn--primary" id="divStepBtn" type="button">Bước tiếp theo</button>
+                <button class="btn" id="divAutoBtn" type="button">Tự động chạy</button>
+                <button class="ghost-btn" id="divResetBtn" type="button">Reset</button>
+              </div>
+              <div class="stack-log" id="divLog">Bấm <strong>Bước tiếp theo</strong> hoặc <strong>Tự động chạy</strong> để mô phỏng phép chia 11 ÷ 3.</div>
+            </div>
+
+            <h4>Chia số nguyên có dấu (Hiệu chỉnh dấu Thương &amp; Số dư)</h4>
+            <p>Đổi các số âm sang dương (Bù 2) → chạy thuật toán chia không dấu → hiệu chỉnh dấu theo bảng dưới đây (chú ý: khác với số học tiểu học, <strong>số dư luôn cùng dấu với số bị chia</strong>, vẫn thỏa <code>Số bị chia = Số chia × Thương + Số dư</code>):</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Số bị chia</th><th>Số chia</th><th>Thương (Q)</th><th>Số dư (R)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Dương (+)</td><td>Dương (+)</td><td>Giữ nguyên (+)</td><td>Giữ nguyên (+)</td></tr>
+                  <tr><td>Dương (+)</td><td>Âm (−)</td><td>Đảo dấu (−)</td><td>Giữ nguyên (+)</td></tr>
+                  <tr><td>Âm (−)</td><td>Dương (+)</td><td>Đảo dấu (−)</td><td>Đảo dấu (−)</td></tr>
+                  <tr><td>Âm (−)</td><td>Âm (−)</td><td>Giữ nguyên (+)</td><td>Đảo dấu (−)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PHẦN III: SỐ DẤU PHẨY ĐỘNG IEEE 754 -->
+          <div class="card">
+            <h3>III. Biểu diễn Số thực — Chuẩn Dấu phẩy động IEEE 754</h3>
+            <p>Khác với số dấu phẩy tĩnh (cố định số bit phần nguyên và phần lẻ), <strong>số dấu phẩy động (Floating-point)</strong> biểu diễn số thực gián tiếp dưới dạng khoa học <code>X = ±M × R<sup>E</sup></code> để biểu diễn gọn cả những số cực lớn lẫn cực nhỏ. Trong máy tính, chuẩn thống nhất là <strong>IEEE 754</strong> với cơ số <code>R = 2</code>:</p>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Định dạng IEEE 754</th><th>Kiểu C/C++</th><th>Bit dấu (S)</th><th>Phần mũ dịch (e)</th><th>Phần định trị (m)</th><th>Độ lệch (Bias)</th><th>Dải biểu diễn xấp xỉ</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>32-bit (Single)</strong></td><td><code>float</code> (4 B)</td><td>1 bit</td><td>8 bit</td><td>23 bit</td><td><strong>127</strong></td><td>±10<sup>−38</sup> … ±10<sup>38</sup></td></tr>
+                  <tr><td><strong>64-bit (Double)</strong></td><td><code>double</code> (8 B)</td><td>1 bit</td><td>11 bit</td><td>52 bit</td><td><strong>1023</strong></td><td>±10<sup>−308</sup> … ±10<sup>308</sup></td></tr>
+                  <tr><td><strong>128-bit (Quad)</strong></td><td>Extended (16 B)</td><td>1 bit</td><td>15 bit</td><td>112 bit</td><td><strong>16383</strong></td><td>±10<sup>−4932</sup> … ±10<sup>4932</sup></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout info">
+              <span class="ct">Công thức cốt lõi IEEE 754 — 32 bit (<code>float</code>)</span>
+              <p><strong><code>X = (−1)<sup>S</sup> × 1,m × 2<sup>(e − 127)</sup></code></strong><br />
+              • <strong>S (1 bit):</strong> <code>0</code> là dương, <code>1</code> là âm (đảo dấu số thực chỉ cần đảo đúng 1 bit <code>S</code>!).<br />
+              • <strong>e (8 bit — phần mũ dịch):</strong> <code>e = E + 127</code> (dịch gốc thêm 127 để lưu cả mũ âm lẫn dương mà không cần Bù 2).<br />
+              • <strong>m (23 bit):</strong> phần lẻ sau dấu phẩy nhị phân; chữ số <strong><code>1,</code> đứng trước là ngầm định</strong> (ẩn, không tốn bit lưu).</p>
+            </div>
+
+            <h4>1. Quy ước các giá trị đặc biệt &amp; So sánh <code>float</code> vs <code>int</code></h4>
+            <ul>
+              <li><strong>Số 0 (<code>±0</code>):</strong> Vì công thức <code>1,m × 2<sup>e−127</sup></code> luôn khác 0 nên số 0 được quy ước riêng: <code>e = 00000000</code> và <code>m = 0…0</code>.</li>
+              <li><strong>Vô cực (<code>±∞</code>):</strong> <code>e = 11111111</code> (255) và <code>m = 0…0</code> (ví dụ chia số khác 0 cho 0, hoặc tràn trên <em>Overflow</em>).</li>
+              <li><strong><code>NaN</code> (Not a Number):</strong> <code>e = 11111111</code> (255) và <code>m ≠ 0</code> (kết quả vô nghĩa như <code>√(−1)</code> hay <code>0/0</code>).</li>
+              <li><strong>Overflow vs. Underflow:</strong> Số lớn quá giới hạn trên bị <strong>Overflow</strong> (ra <code>±∞</code>); số nhỏ quá sát 0 bị <strong>Underflow</strong> (đưa về <code>0</code>).</li>
+              <li><strong>Cẩn thận kiểu dữ liệu:</strong> Cùng giá trị <code>1</code> trên 32-bit, nhưng <code>int i = 1</code> là <code>0x00000001</code>, còn <code>float k = 1.0</code> lại là <code>0x3F800000</code> (<code>S=0, e=127=01111111, m=0</code>)!</li>
+              <li><strong>Khi đề cho mã Hex IEEE 754:</strong> Không đổi thẳng từ Hex sang thập phân — hãy luôn <strong>đổi Hex → 32 bit nhị phân</strong> rồi mới tách <code>1 | 8 | 23</code> bit.</li>
+            </ul>
+
+            <!-- MÔ PHỎNG ĐỘNG 3: GIẢI PHẪU IEEE 754 32-BIT -->
+            <div class="tool">
+              <h4>Phòng thí nghiệm trực quan: Giải phẫu IEEE 754 (32-bit <code>float</code>)</h4>
+              <p class="muted small">Nhập số thực thập phân (hoặc mã Hex 8 ký tự như <code>C1560000</code>) để xem tức thì 3 trường <strong>S | e | m</strong> và công thức giải mã từng bước.</p>
+              <figure class="lesson-fig">
+                <svg id="ieeeSvg" viewBox="0 0 800 132" role="img" aria-label="Sơ đồ 32 bit chuẩn IEEE 754 gồm 1 bit dấu S, 8 bit mũ e và 23 bit định trị m">
+                  <rect class="f-box-out" x="20" y="18" width="90" height="84" rx="10"></rect>
+                  <text class="f-small" x="65" y="42" text-anchor="middle">S (1 bit)</text>
+                  <text id="iSvgS" class="f-title" x="65" y="70" text-anchor="middle">1</text>
+                  <text id="iSvgSNote" class="f-small" x="65" y="90" text-anchor="middle">Âm (−)</text>
+
+                  <rect class="f-box-core" x="122" y="18" width="206" height="84" rx="10"></rect>
+                  <text class="f-small" x="225" y="42" text-anchor="middle">e — Mũ dịch (8 bit)</text>
+                  <text id="iSvgE" class="f-title" x="225" y="70" text-anchor="middle">1000 0010</text>
+                  <text id="iSvgENote" class="f-small" x="225" y="90" text-anchor="middle">e = 130 → E = +3</text>
+
+                  <rect class="f-box-in" x="340" y="18" width="440" height="84" rx="10"></rect>
+                  <text class="f-small" x="560" y="42" text-anchor="middle">m — Phần lẻ định trị (23 bit sau "1,")</text>
+                  <text id="iSvgM" class="f-title" x="560" y="70" text-anchor="middle">10101100000000000000000</text>
+                  <text id="iSvgMNote" class="f-small" x="560" y="90" text-anchor="middle">1,m = 1,101011₂</text>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <div class="field">
+                  <label for="ieeeDec">Số thực thập phân (float)</label>
+                  <input id="ieeeDec" type="text" value="-13.375" />
+                </div>
+                <button class="btn btn--primary" id="ieeeFromDecBtn" type="button">Đổi sang IEEE 754</button>
+                <div class="field">
+                  <label for="ieeeHex">Hoặc mã Hex 32-bit</label>
+                  <input id="ieeeHex" type="text" value="C1560000" maxlength="10" />
+                </div>
+                <button class="btn" id="ieeeFromHexBtn" type="button">Giải mã Hex</button>
+              </div>
+              <div class="tool-row">
+                <button class="ghost-btn" type="button" data-ieee-preset="-13.375">−13,375</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="83.75">83,75</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="1">1,0 (so với int)</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="0.03125">1/32 = 2⁻⁵</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="0">0</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="Infinity">+∞</button>
+                <button class="ghost-btn" type="button" data-ieee-preset="NaN">NaN</button>
+              </div>
+              <div class="stack-log" id="ieeeLog"></div>
+            </div>
+
+            <h4>2. Nguyên lý 4 phép toán với số dấu phẩy động</h4>
+            <ul>
+              <li><strong>Phép Nhân &amp; Phép Chia (đơn giản hơn Cộng/Trừ!):</strong> Kiểm tra toán hạng bằng 0 (chia 0 → <code>±∞</code>) → <strong>nhân/chia hai phần định trị</strong> và <strong>cộng/trừ hai số mũ</strong> → chuẩn hóa kết quả về dạng <code>1,m</code>.</li>
+              <li><strong>Phép Cộng &amp; Phép Trừ (phức tạp hơn):</strong> Kiểm tra toán hạng bằng 0 → <strong>quy đồng về số mũ lớn hơn</strong> (dịch dấu phẩy phần định trị của số có mũ nhỏ hơn) → cộng/trừ hai phần định trị → chuẩn hóa kết quả và kiểm tra 4 loại tràn (tràn trên/dưới số mũ và tràn trên/dưới phần định trị).</li>
+            </ul>
+          </div>
+
+          <!-- BÀI TẬP THỰC HÀNH -->
+          <div class="ex" data-exercise="ex-2-4-1">
+            <div class="ex-head"><h4>Bài tập 2.4.1: Tự tay chạy thuật toán Nhân &amp; Chia bằng bảng thanh ghi</h4><span class="chip time">20 phút</span><span class="chip">Thuật toán</span></div>
+            <ol>
+              <li>Lập bảng chạy từng bước thuật toán nhân không dấu 8-bit cho <code>25 × 18</code> (đổi <code>25 = 0001 1001₂</code>, <code>18 = 0001 0010₂</code>). Chú ý <code>18</code> chỉ có 2 bit bằng <code>1</code> nên chỉ cần đúng 2 lần cộng và 8 lần dịch phải để ra tích 16-bit <code>450</code>.</li>
+              <li>Dùng mô phỏng Bộ chia 4-bit ở trên kiểm chứng phép chia <code>13 ÷ 4</code>, sau đó tự kẻ bảng nháp cho <code>14 ÷ 3</code> bằng thuật toán dịch trái – trừ hồi phục.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-2-4-2">
+            <div class="ex-head"><h4>Bài tập 2.4.2: Biểu diễn &amp; Giải mã chuẩn IEEE 754 (32-bit)</h4><span class="chip time">15 phút</span><span class="chip">Biểu diễn số thực</span></div>
+            <ol>
+              <li>Biểu diễn hai số <code>83,75</code> và <code>1/32</code> sang dạng nhị phân chuẩn IEEE 754 32-bit và viết gọn thành 8 ký tự Hex (mẹo: viết ngay <code>1/32 = 1,0 × 2⁻⁵</code> không cần đổi trung gian!).</li>
+              <li>Cho mã Hex 32-bit của một biến <code>float</code> là <code>0x41A80000</code>. Hãy đổi sang 32 bit nhị phân, tách <code>S | e | m</code> để tính ra giá trị thập phân, rồi dùng phòng thí nghiệm IEEE 754 phía trên kiểm tra lại.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <!-- QUIZ BÀI 2.4 -->
+          <div class="quiz" data-quiz="kientruc4">
+            <h3>Quiz Bài 2.4: Nhân, Chia Số nguyên &amp; IEEE 754</h3>
+            <p class="muted small">6 câu hỏi kiểm tra thuật toán nhân/chia và chuẩn số dấu phẩy động IEEE 754. Đạt từ 80% (ít nhất 5/6 câu) để hoàn thành bài học.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-2-3.html"><span>← Bài trước (2.3)</span><b>Hệ đếm, Logic số &amp; Số nguyên Bù 2</b></a>
+          <a class="pager-link next" href="./bai-3.html"><span>Tiếp theo (03) →</span><b>Hệ điều hành</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

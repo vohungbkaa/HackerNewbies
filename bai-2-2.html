@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Bài 2 Phần Kiến trúc máy tính: Hệ thống máy tính — các thành phần cơ bản (CPU, RAM, Cache, I/O), chu trình thực hiện lệnh PC/IR, cơ chế ngắt (Interrupt), cấu trúc Bus hệ thống và liên kết điểm-điểm QPI/PCIe." />
+    <link rel="icon" href="data:," />
+    <title>Bài 2.2: Hệ thống Máy tính, Chu trình Lệnh, Ngắt &amp; Bus — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 34 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý &amp; đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" class="active" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux &amp; Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Bài này thiên về nguyên lý hoạt động. Hãy bấm chạy từng mô phỏng chuyển động (Nhận lệnh, Ngắt, Bus) để thấy dữ liệu và địa chỉ di chuyển ra sao.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <a href="./bai-2.html">Bài 02: Kiến trúc máy tính</a>
+          <span aria-hidden="true">/</span>
+          <span>Bài 2: Hệ thống máy tính</span>
+        </div>
+
+        <section class="module" id="bai-2-2">
+          <div class="mod-head">
+            <div>
+              <h2>Bài 2 (Kiến trúc Máy tính): Hệ thống Máy tính, Chu trình Lệnh, Ngắt &amp; Bus</h2>
+              <p class="mod-sub">Bức tranh tổng thể về cách một hệ thống máy tính vận hành: phân rã các thành phần cốt lõi, cơ chế CPU nhận và thực hiện lệnh với PC/IR, cơ chế ngắt (Interrupt), cấu trúc Bus hệ thống và liên kết điểm–điểm hiện đại.</p>
+            </div>
+          </div>
+
+          <!-- PHẦN I: CÁC THÀNH PHẦN CƠ BẢN -->
+          <div class="card">
+            <h3>I. Các Thành phần Cơ bản của Hệ thống Máy tính</h3>
+            <p>Theo cách tiếp cận <strong>Top-Down (chia để trị)</strong>, mọi hệ thống máy tính phức tạp đều được phân rã từ 4 thành phần cơ bản: <strong>CPU</strong>, <strong>Bộ nhớ chính</strong>, <strong>Hệ thống vào ra (I/O)</strong> và <strong>Liên kết hệ thống</strong>.</p>
+
+            <h4>1. Bộ xử lý trung tâm (CPU)</h4>
+            <p>CPU là thành phần có tốc độ nhanh nhất, đảm nhiệm <strong>điều khiển hoạt động</strong> và <strong>xử lý dữ liệu</strong>. Tuy nhiên, CPU <em>không tự hoạt động được</em> — nó luôn chạy theo nguyên tắc: <strong class="k">CPU hoạt động theo chương trình nằm trong bộ nhớ chính (RAM)</strong>.</p>
+            <ul>
+              <li><strong>Đơn vị điều khiển (CU — Control Unit):</strong> Giải mã lệnh và phát tín hiệu điều khiển toàn máy tính theo chương trình.</li>
+              <li><strong>Đơn vị số học &amp; logic (ALU):</strong> Thực hiện mọi phép toán số học và phép toán logic.</li>
+              <li><strong>Tập thanh ghi (Register File):</strong> Tập hợp các thanh ghi (mạch logic chứa các bit có độ dài cố định như 8, 16, 32, 64 bit) lưu thông tin phục vụ hoạt động hiện tại. Đây là <strong>thành phần duy nhất trong CPU mà người lập trình có thể can thiệp trực tiếp</strong>.</li>
+              <li><strong>Bộ xử lý đa lõi (Multicore):</strong> Mỗi lõi (<em>core</em>) là một CPU đầy đủ; nhiều core và bộ nhớ Cache được tích hợp chung trên một chip bán dẫn.</li>
+            </ul>
+
+            <h4>2. Bộ nhớ máy tính (Main Memory, Cache &amp; Storage)</h4>
+            <p>Bộ nhớ dùng để lưu trữ <strong>chương trình</strong> và <strong>dữ liệu</strong> dưới dạng nhị phân <code>0/1</code> bằng các phần tử vật lý có 2 trạng thái ổn định (ví dụ mức điện áp <code>5V/0V</code> hoặc chiều từ tính Nam/Bắc). Bộ nhớ mang tính thụ động, chỉ chịu 2 thao tác cơ bản từ CPU: <strong>Đọc (Read)</strong> và <strong>Ghi (Write)</strong>.</p>
+
+            <figure class="lesson-fig">
+              <svg viewBox="0 0 800 186" role="img" aria-label="Sơ đồ phân tầng truy cập bộ nhớ từ CPU qua Cache, RAM tới Storage">
+                <defs>
+                  <marker id="arrMem2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                </defs>
+                <rect class="f-box-core" x="20" y="34" width="128" height="84" rx="10"></rect>
+                <text class="f-title" x="84" y="69" text-anchor="middle">CPU</text>
+                <text class="f-small" x="84" y="90" text-anchor="middle">&lt; 1 ns</text>
+
+                <rect class="f-box-out" x="190" y="34" width="160" height="84" rx="10"></rect>
+                <text class="f-title" x="270" y="66" text-anchor="middle">CACHE</text>
+                <text class="f-small" x="270" y="86" text-anchor="middle">L1 / L2 / L3 (on-chip)</text>
+                <text class="f-small" x="270" y="104" text-anchor="middle">Vài KB – vài MB</text>
+
+                <rect class="f-box-in" x="392" y="34" width="176" height="84" rx="10"></rect>
+                <text class="f-title" x="480" y="66" text-anchor="middle">MAIN MEMORY</text>
+                <text class="f-small" x="480" y="86" text-anchor="middle">RAM (~100 ns) + ROM</text>
+                <text class="f-small" x="480" y="104" text-anchor="middle">8 GB – 16 GB+</text>
+
+                <rect class="f-box-plain" x="610" y="34" width="170" height="84" rx="10"></rect>
+                <text class="f-title" x="695" y="66" text-anchor="middle">STORAGE</text>
+                <text class="f-small" x="695" y="86" text-anchor="middle">SSD / HDD / Flash</text>
+                <text class="f-small" x="695" y="104" text-anchor="middle">256 GB – vài TB</text>
+
+                <line class="f-arrow flow-dash" x1="154" y1="76" x2="184" y2="76" marker-start="url(#arrMem2)" marker-end="url(#arrMem2)"></line>
+                <line class="f-arrow flow-dash" x1="356" y1="76" x2="386" y2="76" marker-start="url(#arrMem2)" marker-end="url(#arrMem2)"></line>
+                <line class="f-arrow flow-dash" x1="574" y1="76" x2="604" y2="76" marker-start="url(#arrMem2)" marker-end="url(#arrMem2)"></line>
+
+                <text class="f-small" x="150" y="154" text-anchor="middle">← Càng gần CPU: tốc độ càng NHANH, giá càng ĐẮT</text>
+                <text class="f-small" x="620" y="154" text-anchor="middle">Càng xa CPU: dung lượng càng LỚN →</text>
+              </svg>
+              <figcaption><b>Hình 2.1: Quan hệ giữa 3 thành phần bộ nhớ.</b> Khi cần thông tin, CPU tìm theo thứ tự Cache → Bộ nhớ chính (RAM) → Thiết bị lưu trữ (Storage) rồi kéo dữ liệu dần về gần CPU.</figcaption>
+            </figure>
+
+            <ul>
+              <li><strong>Bộ nhớ chính (Main Memory — thường gọi tắt là <em>Memory</em>):</strong> Chủ yếu là RAM (kèm một phần ROM khởi động). Được tổ chức thành các <strong>ngăn nhớ 1 byte (8-bit)</strong> đánh địa chỉ tăng dần (<code>0, 1, 2…</code>). Cần phân biệt rạch ròi: <strong>Nội dung ngăn nhớ</strong> thay đổi liên tục khi chạy, còn <strong>Địa chỉ ngăn nhớ</strong> là cố định (như số phòng học). Muốn đọc/ghi ngăn nhớ nào, CPU bắt buộc phải biết địa chỉ.</li>
+              <li><strong>Bộ nhớ đệm (Cache Memory):</strong> Đặt đệm giữa CPU (~&lt;1 ns) và RAM (~100 ns) để bù chênh lệch tốc độ. Lý do không làm toàn bộ RAM nhanh như Cache là bài toán <strong>dung hòa kỹ thuật – kinh tế</strong> (giá sẽ cực đắt). Cache dung lượng nhỏ (L1, L2, L3 tích hợp ngay trên chip CPU) sao chép từng khối nhớ hay dùng từ RAM lên sẵn.</li>
+              <li><strong>Thiết bị lưu trữ (Storage / Bộ nhớ ngoài):</strong> Lưu dài hạn phần mềm &amp; dữ liệu (về kết nối nó gắn như thiết bị vào ra). Gồm: <strong>HDD</strong> (từ tính, chậm), <strong>SSD / USB / thẻ nhớ / bộ nhớ smartphone</strong> (bán dẫn Flash, nhanh hơn), và đĩa quang <strong>CD/DVD</strong> (ít dùng dần do khó ghi xóa).</li>
+            </ul>
+
+            <h4>3. Hệ thống Vào ra (I/O System)</h4>
+            <p>Thực hiện 2 thao tác cơ bản <strong>Input</strong> và <strong>Output</strong>, gồm 2 thành phần:</p>
+            <ul>
+              <li><strong>Thiết bị vào ra (Thiết bị ngoại vi):</strong> Chuyển đổi dữ liệu giữa dạng nhị phân bên trong máy và thế giới bên ngoài (4 nhóm: thiết bị vào, thiết bị ra, thiết bị lưu trữ, thiết bị truyền thông).</li>
+              <li><strong>Module vào ra:</strong> Thiết bị ngoại vi <em>không nối thẳng vào bus hệ thống</em> mà nối qua Module vào ra (hiện nay tích hợp trên bo mạch chủ). Mỗi module có các <strong>cổng vào ra được đánh địa chỉ cố định</strong> — CPU muốn trao đổi dữ liệu ở mức máy phải biết địa chỉ cổng tương ứng.</li>
+            </ul>
+          </div>
+
+          <!-- PHẦN II: HOẠT ĐỘNG CƠ BẢN CỦA MÁY TÍNH -->
+          <div class="card">
+            <h3>II. Ba Hoạt động Cơ bản của Máy tính</h3>
+            <p>Hoạt động tổng thể của máy tính gồm 3 mạch liên hoàn: <strong>(1) Thực hiện chương trình</strong>, <strong>(2) Hoạt động ngắt</strong>, và <strong>(3) Hoạt động vào ra</strong>.</p>
+
+            <h4>1. Hoạt động Thực hiện chương trình (Chu trình lệnh: Nhận lệnh → Thực hiện lệnh)</h4>
+            <p>Ngay khi bật máy, CPU lặp đi lặp lại chu trình 2 bước: <strong>Nhận lệnh (Fetch) → Thực hiện lệnh (Execute)</strong> cho tới khi gặp lỗi, gặp lệnh dừng, hoặc tắt nguồn. Hai thanh ghi then chốt tham gia trực tiếp là:</p>
+            <ul>
+              <li><strong>PC (Program Counter — Bộ đếm chương trình):</strong> Giữ <strong>địa chỉ của lệnh sắp được nhận vào</strong> (trên họ Intel x86 gọi là <code>IP</code> — Instruction Pointer).</li>
+              <li><strong>IR (Instruction Register — Thanh ghi lệnh):</strong> Chứa mã máy của lệnh vừa được đọc từ RAM để chuyển sang CU giải mã và thực thi.</li>
+            </ul>
+
+            <!-- MÔ PHỎNG ĐỘNG 1: CHU TRÌNH NHẬN LỆNH PC -> RAM -> IR -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: Chu trình Nhận lệnh (PC → RAM → IR) &amp; Rẽ nhánh</h4>
+              <p class="muted small">Quan sát trực tiếp cách <code>PC</code> phát địa chỉ sang RAM, nạp mã lệnh vào <code>IR</code>, tự động tăng <code>+4</code> (kiến trúc lệnh 4 byte) và cách lệnh rẽ nhánh (<code>JUMP</code>) ghi đè <code>PC</code>.</p>
+              <figure class="lesson-fig">
+                <svg id="fetchSvg" viewBox="0 0 800 296" role="img" aria-label="Mô phỏng chuyển động chu trình nhận lệnh từ RAM vào IR theo địa chỉ PC">
+                  <defs>
+                    <marker id="arrF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <!-- CPU Box -->
+                  <rect class="f-box-plain" x="20" y="16" width="286" height="264" rx="14"></rect>
+                  <text class="f-title" x="163" y="42" text-anchor="middle">CPU</text>
+
+                  <rect id="fBoxPc" class="f-box-core" x="42" y="60" width="242" height="60" rx="10"></rect>
+                  <text class="f-small" x="163" y="82" text-anchor="middle">PC (Program Counter)</text>
+                  <text id="fPcVal" class="f-title" x="163" y="106" text-anchor="middle">0x3004</text>
+
+                  <rect id="fBoxIr" class="f-box-in" x="42" y="136" width="242" height="60" rx="10"></rect>
+                  <text class="f-small" x="163" y="158" text-anchor="middle">IR (Instruction Register)</text>
+                  <text id="fIrVal" class="f-title" x="163" y="182" text-anchor="middle">— (chưa nạp) —</text>
+
+                  <rect id="fBoxCu" class="f-box-out" x="42" y="212" width="242" height="52" rx="10"></rect>
+                  <text class="f-small" x="163" y="234" text-anchor="middle">CU / ALU</text>
+                  <text id="fCuVal" class="f-small" x="163" y="252" text-anchor="middle">Sẵn sàng nhận lệnh</text>
+
+                  <!-- RAM Box -->
+                  <rect class="f-box-plain" x="494" y="16" width="286" height="264" rx="14"></rect>
+                  <text class="f-title" x="637" y="42" text-anchor="middle">BỘ NHỚ CHÍNH (RAM)</text>
+
+                  <rect id="fMem0" class="f-box-plain" x="514" y="56" width="246" height="44" rx="8"></rect>
+                  <text class="f-small" x="530" y="83" text-anchor="start">0x3004</text>
+                  <text class="f-title" x="676" y="83" text-anchor="middle">Lệnh 1: LOAD R1</text>
+
+                  <rect id="fMem1" class="f-box-plain" x="514" y="108" width="246" height="44" rx="8"></rect>
+                  <text class="f-small" x="530" y="135" text-anchor="start">0x3008</text>
+                  <text class="f-title" x="676" y="135" text-anchor="middle">Lệnh 2: ADD R1, R2</text>
+
+                  <rect id="fMem2" class="f-box-plain" x="514" y="160" width="246" height="44" rx="8"></rect>
+                  <text class="f-small" x="530" y="187" text-anchor="start">0x300C</text>
+                  <text class="f-title" x="676" y="187" text-anchor="middle">Lệnh 3: JUMP 0x3014</text>
+
+                  <rect id="fMem3" class="f-box-plain" x="514" y="212" width="246" height="44" rx="8"></rect>
+                  <text class="f-small" x="530" y="239" text-anchor="start">0x3014</text>
+                  <text class="f-title" x="676" y="239" text-anchor="middle">Lệnh đích: STORE R1</text>
+
+                  <!-- Bus Lines -->
+                  <line id="fBusAddr" class="f-arrow" x1="308" y1="90" x2="486" y2="90" marker-end="url(#arrF)"></line>
+                  <text class="f-small" x="400" y="78" text-anchor="middle">Bus địa chỉ (PC → RAM)</text>
+
+                  <line id="fBusData" class="f-arrow" x1="490" y1="166" x2="314" y2="166" marker-end="url(#arrF)"></line>
+                  <text class="f-small" x="400" y="154" text-anchor="middle">Bus dữ liệu (Lệnh → IR)</text>
+
+                  <!-- Animated signal dot -->
+                  <circle id="fDot" class="anim-dot" cx="308" cy="90" r="7" opacity="0"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <button class="btn btn--primary" id="fetchStepBtn" type="button">Bước tiếp theo</button>
+                <button class="btn" id="fetchAutoBtn" type="button">Tự động chạy</button>
+                <button class="ghost-btn" id="fetchResetBtn" type="button">Reset</button>
+              </div>
+              <div class="stack-log" id="fetchLog">Bấm <strong>Bước tiếp theo</strong> hoặc <strong>Tự động chạy</strong> để xem CPU thực thi tuần tự rồi rẽ nhánh (JUMP 0x3014).</div>
+            </div>
+
+            <div class="callout info">
+              <span class="ct">Bốn câu hỏi bản chất cần nắm chắc về Thanh ghi PC</span>
+              <p><strong>1) Tại sao PC tự động tăng sau khi nhận lệnh?</strong> Vì chương trình ngầm định chạy tuần tự; nếu không tăng, CPU sẽ lặp mãi một lệnh duy nhất.<br />
+              <strong>2) PC tăng thêm bao nhiêu?</strong> Tăng đúng bằng <strong>số byte của lệnh vừa nhận</strong> (kiến trúc lệnh cố định 4 byte như MIPS luôn tăng <code>+4</code>; kiến trúc x86 độ dài lệnh biến đổi 1–15 byte nên mạch giải mã phức tạp hơn nhiều).<br />
+              <strong>3) Bản chất của rẽ nhánh / vòng lặp là gì?</strong> Ghi đè vào <code>PC</code> <strong>địa chỉ đích</strong> của lệnh cần rẽ tới (nhảy xuôi hoặc nhảy ngược).<br />
+              <strong>4) Khi vừa bật nguồn, PC trỏ đi đâu?</strong> Lúc đó RAM còn trống; phần cứng tự khởi tạo <code>PC</code> bằng <strong>địa chỉ khởi động</strong> trỏ tới ngăn nhớ thuộc vùng <strong>ROM</strong> chứa chương trình khởi động → chương trình này nạp hệ điều hành từ ổ đĩa vào RAM rồi trao quyền.</p>
+            </div>
+
+            <p class="muted small"><em>Liên hệ an ninh mạng:</em> Một dạng virus cổ điển chỉ cần chèn 1 lệnh nhảy (<code>JUMP</code>) về địa chỉ khởi động vào giữa file thực thi — mỗi khi máy chạy tới đúng lệnh đó là tự khởi động lại, khiến người dùng tưởng hỏng phần cứng.</p>
+
+            <p><strong>Khi thực hiện một lệnh máy (Execute)</strong>, CPU thực hiện một trong <strong>3 nhóm thao tác</strong>:</p>
+            <ol>
+              <li><strong>Trao đổi dữ liệu (4 khả năng):</strong> Đọc ngăn nhớ RAM vào CPU, ghi từ CPU ra RAM, đọc từ cổng I/O vào CPU, hoặc xuất từ CPU ra cổng I/O.</li>
+              <li><strong>Xử lý số học / logic:</strong> Diễn ra hoàn toàn nội bộ bên trong CPU (ALU và thanh ghi).</li>
+              <li><strong>Chuyển điều khiển:</strong> Rẽ nhánh hoặc nhảy tới vị trí khác bằng cách cập nhật giá trị mới cho <code>PC</code>.</li>
+            </ol>
+
+            <h4>2. Hoạt động Ngắt (Interrupt)</h4>
+            <p>Nếu chỉ chạy đúng theo kịch bản viết sẵn, máy tính sẽ không thể phản ứng với các sự kiện bất ngờ (như khi bạn bấm phím bất kỳ lúc nào). <strong>Ngắt (Interrupt)</strong> là cơ chế cho phép CPU <strong>tạm dừng chương trình đang chạy</strong> để chuyển sang một <strong>chương trình con xử lý ngắt (ISR)</strong> có sẵn trong bộ nhớ (nằm ở ROM BIOS hoặc RAM của hệ điều hành), xử lý xong thì quay lại chạy tiếp.</p>
+            <ul>
+              <li><strong>Hai loại ngắt:</strong> (1) <em>Biệt lệ (Exception)</em> — lỗi phát sinh khi thực hiện lệnh (tràn số, sai mã lệnh… thường dừng hệ thống); (2) <em>Ngắt từ bên ngoài</em> — thiết bị vào ra (bàn phím, chuột, ổ đĩa…) gửi tín hiệu qua module I/O yêu cầu trao đổi dữ liệu.</li>
+              <li><strong>Khác biệt với lệnh gọi hàm (<code>call</code>):</strong> Gọi hàm chỉ xảy ra tại vị trí lập trình viên viết sẵn; còn <strong>ngắt có thể xảy ra ở bất kỳ thời điểm nào</strong> không biết trước.</li>
+              <li><strong>Quy trình 5 bước:</strong> Sau mỗi lệnh, CPU kiểm tra tín hiệu ngắt → nếu có và được chấp nhận: (1) Tạm dừng chương trình, (2) <strong>Cất ngữ cảnh</strong> (đặc biệt là <code>PC</code> — địa chỉ lệnh kế tiếp, thường cất lên Stack), (3) Nạp địa chỉ ISR vào <code>PC</code>, (4) Chạy ISR, (5) Khôi phục ngữ cảnh và quay về lệnh tiếp theo.</li>
+            </ul>
+
+            <!-- MÔ PHỎNG ĐỘNG 2: NGẮT TUẦN TỰ VS NGẮT ƯU TIÊN -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: Xử lý nhiều Ngắt (Tuần tự vs. Ưu tiên lồng nhau)</h4>
+              <p class="muted small">So sánh 2 cách máy tính xử lý khi đang chạy <strong>Ngắt X</strong> thì có thêm <strong>Ngắt Y</strong> (ưu tiên cao hơn) gửi tới.</p>
+              <figure class="lesson-fig">
+                <svg id="irqSvg" viewBox="0 0 800 250" role="img" aria-label="Mô phỏng luồng xử lý ngắt tuần tự và ngắt ưu tiên">
+                  <defs>
+                    <marker id="arrIrq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <!-- 3 Columns: Main Program, ISR X, ISR Y -->
+                  <rect id="irqBoxMain" class="f-box-in" x="34" y="24" width="210" height="202" rx="12"></rect>
+                  <text class="f-title" x="139" y="52" text-anchor="middle">CHƯƠNG TRÌNH CHÍNH</text>
+                  <text class="f-small" x="139" y="74" text-anchor="middle">(User Program)</text>
+                  <line class="f-dash" x1="139" y1="90" x2="139" y2="206"></line>
+
+                  <rect id="irqBoxX" class="f-box-core" x="295" y="24" width="210" height="202" rx="12"></rect>
+                  <text class="f-title" x="400" y="52" text-anchor="middle">XỬ LÝ NGẮT X</text>
+                  <text class="f-small" x="400" y="74" text-anchor="middle">(Ưu tiên thấp hơn)</text>
+                  <line class="f-dash" x1="400" y1="90" x2="400" y2="206"></line>
+
+                  <rect id="irqBoxY" class="f-box-out" x="556" y="24" width="210" height="202" rx="12"></rect>
+                  <text class="f-title" x="661" y="52" text-anchor="middle">XỬ LÝ NGẮT Y</text>
+                  <text class="f-small" x="661" y="74" text-anchor="middle">(Ưu tiên CAO hơn)</text>
+                  <line class="f-dash" x1="661" y1="90" x2="661" y2="206"></line>
+
+                  <!-- Dynamic path & moving execution dot -->
+                  <path id="irqPath" class="f-arrow" d="M 139 94 L 139 130" fill="none"></path>
+                  <circle id="irqDot" class="anim-dot" cx="139" cy="94" r="8"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <button class="btn btn--primary" id="irqSeqBtn" type="button">Chạy: Ngắt Tuần tự</button>
+                <button class="btn" id="irqPrioBtn" type="button">Chạy: Ngắt Ưu tiên (Y &gt; X)</button>
+              </div>
+              <div class="stack-log" id="irqLog">Chọn chế độ <strong>Ngắt Tuần tự</strong> hoặc <strong>Ngắt Ưu tiên</strong> để xem luồng chuyển quyền điều khiển CPU.</div>
+            </div>
+
+            <h4>3. Hoạt động Vào ra (I/O)</h4>
+            <ul>
+              <li><strong>Vào ra do CPU điều khiển:</strong> CPU trực tiếp trao đổi dữ liệu với module vào ra thông qua các lệnh vào ra trong chương trình.</li>
+              <li><strong>Truy nhập bộ nhớ trực tiếp (DMA — Direct Memory Access):</strong> CPU trao quyền điều khiển bus cho một module I/O đặc biệt để truyền dữ liệu <strong>trực tiếp giữa module vào ra và RAM</strong> mà không phải đi qua CPU — giảm tải cực lớn khi đọc/ghi dữ liệu khối lượng lớn.</li>
+            </ul>
+          </div>
+
+          <!-- PHẦN III: LIÊN KẾT TRONG MÁY TÍNH -->
+          <div class="card">
+            <h3>III. Liên kết trong Máy tính: Bus Hệ thống &amp; Liên kết Điểm–Điểm</h3>
+            <p>Phân tích luồng thông tin giữa 3 module (CPU, Bộ nhớ chính, Module I/O) cho thấy trong máy tính lưu chuyển <strong>4 loại thông tin</strong>: <strong>Địa chỉ</strong>, <strong>Dữ liệu</strong>, <strong>Lệnh</strong> và <strong>Thông tin điều khiển</strong>. Để kết nối chúng, kiến trúc cơ bản dùng <strong>3 loại Bus chức năng</strong>:</p>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Loại Bus</th><th>Chức năng &amp; Thông số cốt lõi</th><th>Ý nghĩa thực tế</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Bus Địa chỉ</strong><br /><span class="muted small">(Address Bus)</span></td>
+                    <td>Truyền địa chỉ từ CPU để xác định ngăn nhớ hoặc cổng I/O. Độ rộng <code>n</code> bit (<code>A₀…Aₙ₋₁</code>) → quản lý tối đa <strong>2<sup>n</sup></strong> địa chỉ (<em>không gian địa chỉ</em>).</td>
+                    <td>Bus địa chỉ 32-bit đánh địa chỉ từng byte → quản lý tối đa 2<sup>32</sup> byte = <strong>4 GB RAM</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bus Dữ liệu</strong><br /><span class="muted small">(Data Bus)</span></td>
+                    <td>Truyền <strong>cả lệnh và dữ liệu</strong> giữa các module. Độ rộng <code>m</code> bit (<code>D₀…Dₘ₋₁</code>), luôn là bội của 8 (8, 16, 32, 64 bit).</td>
+                    <td>Bus dữ liệu 32-bit truyền 4 byte/lần (nạp trọn lệnh 32-bit trong 1 nhịp); 64-bit truyền 8 byte/lần.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Bus Điều khiển</strong><br /><span class="muted small">(Control Bus)</span></td>
+                    <td>Gồm 3 nhóm tín hiệu đơn lẻ:<br />
+                    • <em>Đọc/Ghi:</em> <code>MEMR</code>, <code>MEMW</code>, <code>IOR</code>, <code>IOW</code>.<br />
+                    • <em>Ngắt:</em> <code>INTR</code> (che được bằng cổng <code>AND</code>), <code>INTA</code>, <code>NMI</code> (không che được), <code>RESET</code>.<br />
+                    • <em>Chuyển nhượng Bus (DMA):</em> <code>Bus Request</code>, <code>Bus Grant</code>, <code>Lock/Unlock</code>.</td>
+                    <td>Địa chỉ chỉ <em>tìm</em> ngăn nhớ; phải có tín hiệu <code>MEMR/MEMW</code> mới <em>mở</em> ngăn nhớ để đọc hoặc ghi. Tín hiệu <code>Lock</code> khóa chốt không cho I/O xin quyền bus.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout warn">
+              <span class="ct">Kiến trúc von Neumann vs. Kiến trúc Harvard</span>
+              <p><strong>von Neumann</strong> dùng chung 1 bộ nhớ và 1 bus dữ liệu cho cả <em>Lệnh</em> và <em>Dữ liệu</em> (tiết kiệm phần cứng vì trước đây lúc nhận lệnh thì chưa trao đổi dữ liệu). <strong>Harvard</strong> tách riêng bộ nhớ lệnh/bus lệnh và bộ nhớ dữ liệu/bus dữ liệu — CPU hiện đại áp dụng biến thể Harvard (như tách Cache L1 lệnh &amp; dữ liệu) để vừa nhận lệnh sau vừa trao đổi dữ liệu của lệnh trước cùng lúc.</p>
+            </div>
+
+            <!-- MÔ PHỎNG ĐỘNG 3: 3 BUS HỆ THỐNG -->
+            <div class="tool">
+              <h4>Mô phỏng chuyển động: 3 Đường Bus khi Đọc RAM, Ghi RAM &amp; Ngắt</h4>
+              <p class="muted small">Chọn một thao tác để xem xung tín hiệu chạy lần lượt trên <strong>Bus Địa chỉ</strong>, <strong>Bus Điều khiển</strong> và <strong>Bus Dữ liệu</strong>.</p>
+              <figure class="lesson-fig">
+                <svg id="busSvg" viewBox="0 0 800 264" role="img" aria-label="Mô phỏng 3 đường bus địa chỉ, dữ liệu và điều khiển giữa CPU, Bộ nhớ chính và Module vào ra">
+                  <defs>
+                    <marker id="arrBus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                  </defs>
+                  <!-- 3 Modules at top -->
+                  <rect id="bCpu" class="f-box-core" x="40" y="16" width="180" height="62" rx="10"></rect>
+                  <text class="f-title" x="130" y="44" text-anchor="middle">CPU</text>
+                  <text class="f-small" x="130" y="64" text-anchor="middle">Điều khiển &amp; Xử lý</text>
+
+                  <rect id="bMem" class="f-box-in" x="310" y="16" width="180" height="62" rx="10"></rect>
+                  <text class="f-title" x="400" y="44" text-anchor="middle">BỘ NHỚ CHÍNH</text>
+                  <text class="f-small" x="400" y="64" text-anchor="middle">Ngăn nhớ có địa chỉ</text>
+
+                  <rect id="bIo" class="f-box-out" x="580" y="16" width="180" height="62" rx="10"></rect>
+                  <text class="f-title" x="670" y="44" text-anchor="middle">MODULE VÀO RA</text>
+                  <text class="f-small" x="670" y="64" text-anchor="middle">Cổng I/O có địa chỉ</text>
+
+                  <!-- 3 Horizontal Bus rails -->
+                  <line x1="40" y1="126" x2="760" y2="126" class="f-dash"></line>
+                  <text class="f-small" x="44" y="116" text-anchor="start">BUS ĐỊA CHỈ (Address Bus — n bit)</text>
+
+                  <line x1="40" y1="180" x2="760" y2="180" class="f-dash"></line>
+                  <text class="f-small" x="44" y="170" text-anchor="start">BUS DỮ LIỆU (Data Bus — Lệnh &amp; Dữ liệu)</text>
+
+                  <line x1="40" y1="234" x2="760" y2="234" class="f-dash"></line>
+                  <text class="f-small" x="44" y="224" text-anchor="start">BUS ĐIỀU KHIỂN (MEMR / MEMW / INTR / INTA)</text>
+
+                  <!-- Vertical taps -->
+                  <line x1="130" y1="78" x2="130" y2="234" class="f-dash"></line>
+                  <line x1="400" y1="78" x2="400" y2="234" class="f-dash"></line>
+                  <line x1="670" y1="78" x2="670" y2="234" class="f-dash"></line>
+
+                  <!-- Active animated highlight line + dot -->
+                  <line id="bActiveLine" class="f-arrow" x1="130" y1="126" x2="130" y2="126" opacity="0"></line>
+                  <circle id="bDot" class="anim-dot" cx="130" cy="126" r="8" opacity="0"></circle>
+                </svg>
+              </figure>
+              <div class="tool-row">
+                <button class="btn btn--primary" id="busReadBtn" type="button">Mô phỏng: Đọc RAM (MEMR)</button>
+                <button class="btn" id="busWriteBtn" type="button">Mô phỏng: Ghi RAM (MEMW)</button>
+                <button class="btn" id="busIrqBtn" type="button">Mô phỏng: Ngắt (INTR → INTA)</button>
+              </div>
+              <div class="stack-log" id="busLog">Chọn một thao tác bên trên để xem thứ tự tín hiệu di chuyển trên 3 đường Bus.</div>
+            </div>
+
+            <h4>Hạn chế của Bus dùng chung &amp; Liên kết Điểm–Điểm hiện đại</h4>
+            <p>Khi nhiều thiết bị tốc độ rất khác nhau nối chung một bus (<strong>Shared Bus</strong>), máy tính gặp 2 nút thắt lớn: (1) chỉ phục vụ <strong>1 yêu cầu tại 1 thời điểm</strong> nên phải có bộ phân xử (arbiter) và gây trễ lớn; (2) giống như <em>"xây đường cao tốc cho cả xe bò đi chung"</em> khi CPU siêu nhanh phải chia đường với bàn phím, chuột chậm. Để khắc phục, máy tính hiện đại dùng 2 giải pháp:</p>
+            <ul>
+              <li><strong>Phân tầng Bus:</strong> Tách riêng bus bộ xử lý, bus bộ nhớ và bus vào ra.</li>
+              <li><strong>Liên kết điểm–điểm (Point-to-Point Interconnection):</strong>
+                <ul>
+                  <li><strong>QPI (QuickPath Interconnect):</strong> Nối trực tiếp từng cặp CPU–CPU và CPU–Chipset, truyền dữ liệu theo gói → bỏ hẳn phân xử bus dùng chung, giảm trễ, dễ mở rộng.</li>
+                  <li><strong>PCI Express (PCIe):</strong> Thay thế PCI dùng chung cũ bằng <strong>hệ thống chuyển mạch (Switch)</strong> điện tử tốc độ cực cao (đan xen nhiều luồng dữ liệu như công tắc xoay hàng nghìn tỷ lần/giây; phát triển từ PCIe 1.0 → 6.0).</li>
+                </ul>
+              </li>
+            </ul>
+
+            <!-- HÌNH ĐỘNG 4: SHARED BUS VS POINT-TO-POINT -->
+            <figure class="lesson-fig">
+              <svg viewBox="0 0 800 220" role="img" aria-label="So sánh Bus dùng chung phải chờ lượt với Liên kết điểm-điểm QPI truyền trực tiếp từng cặp">
+                <defs>
+                  <marker id="arrP2p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent-strong)"></path></marker>
+                </defs>
+                <!-- Left: Shared Bus -->
+                <rect class="f-box-plain" x="16" y="14" width="368" height="192" rx="12"></rect>
+                <text class="f-title" x="200" y="40" text-anchor="middle">BUS DÙNG CHUNG (Shared Bus)</text>
+                <text class="f-small" x="200" y="58" text-anchor="middle">1 đường chung → phải chờ lượt &amp; phân xử</text>
+                <rect class="f-box-core" x="38" y="76" width="88" height="44" rx="8"></rect>
+                <text class="f-small" x="82" y="102" text-anchor="middle">CPU</text>
+                <rect class="f-box-in" x="156" y="76" width="88" height="44" rx="8"></rect>
+                <text class="f-small" x="200" y="102" text-anchor="middle">RAM</text>
+                <rect class="f-box-out" x="274" y="76" width="88" height="44" rx="8"></rect>
+                <text class="f-small" x="318" y="102" text-anchor="middle">I/O</text>
+                <line x1="82" y1="120" x2="82" y2="164" class="f-dash"></line>
+                <line x1="200" y1="120" x2="200" y2="164" class="f-dash"></line>
+                <line x1="318" y1="120" x2="318" y2="164" class="f-dash"></line>
+                <line x1="48" y1="164" x2="352" y2="164" class="f-arrow flow-dash-slow"></line>
+                <text class="f-small" x="200" y="188" text-anchor="middle">Chỉ 1 cặp truyền tại 1 thời điểm</text>
+
+                <!-- Right: Point-to-Point QPI -->
+                <rect class="f-box-plain" x="416" y="14" width="368" height="192" rx="12"></rect>
+                <text class="f-title" x="600" y="40" text-anchor="middle">ĐIỂM–ĐIỂM (QPI / PCIe Switch)</text>
+                <text class="f-small" x="600" y="58" text-anchor="middle">Nối trực tiếp từng cặp → truyền song song</text>
+                <rect class="f-box-core" x="440" y="74" width="124" height="40" rx="8"></rect>
+                <text class="f-small" x="502" y="99" text-anchor="middle">Core / CPU 1</text>
+                <rect class="f-box-core" x="636" y="74" width="124" height="40" rx="8"></rect>
+                <text class="f-small" x="698" y="99" text-anchor="middle">Core / CPU 2</text>
+                <rect class="f-box-in" x="440" y="146" width="124" height="40" rx="8"></rect>
+                <text class="f-small" x="502" y="171" text-anchor="middle">RAM / I/O</text>
+                <rect class="f-box-out" x="636" y="146" width="124" height="40" rx="8"></rect>
+                <text class="f-small" x="698" y="171" text-anchor="middle">Chipset / PCIe</text>
+                <!-- Full mesh animated links -->
+                <line x1="566" y1="94" x2="634" y2="94" class="f-arrow flow-dash"></line>
+                <line x1="566" y1="166" x2="634" y2="166" class="f-arrow flow-dash"></line>
+                <line x1="502" y1="116" x2="502" y2="144" class="f-arrow flow-dash"></line>
+                <line x1="698" y1="116" x2="698" y2="144" class="f-arrow flow-dash"></line>
+                <line x1="560" y1="114" x2="640" y2="146" class="f-arrow flow-dash"></line>
+                <line x1="640" y1="114" x2="560" y2="146" class="f-arrow flow-dash"></line>
+              </svg>
+              <figcaption><b>Hình 2.2: Bus dùng chung (trái) vs. Liên kết điểm–điểm (phải).</b> Liên kết điểm–điểm loại bỏ nút thắt cổ chai khi nhiều cặp thiết bị trao đổi dữ liệu đồng thời.</figcaption>
+            </figure>
+          </div>
+
+          <!-- BÀI TẬP THỰC HÀNH -->
+          <div class="ex" data-exercise="ex-2-2-1">
+            <div class="ex-head"><h4>Bài tập 2.2.1: Phân tích Chu trình Lệnh &amp; Không gian Địa chỉ Bus</h4><span class="chip time">15 phút</span><span class="chip">Tư duy hệ thống</span></div>
+            <ol>
+              <li>Một CPU có kiến trúc lệnh cố định 4 byte. Trước khi nhận lệnh, <code>PC = 0x4000</code>. Lệnh tại <code>0x4000</code> là lệnh cộng bình thường; lệnh tại <code>0x4004</code> là lệnh nhảy vô điều kiện tới <code>0x4020</code>. Hãy ghi lại giá trị của <code>PC</code> sau từng bước nhận và thực hiện 2 lệnh trên.</li>
+              <li>Một máy tính có Bus địa chỉ rộng <code>28 bit</code> (đánh địa chỉ theo byte) và Bus dữ liệu rộng <code>64 bit</code>. Hỏi máy quản lý tối đa bao nhiêu MB bộ nhớ chính và mỗi nhịp đọc/ghi trên bus dữ liệu truyền được bao nhiêu byte?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-2-2-2">
+            <div class="ex-head"><h4>Bài tập 2.2.2: Giải thích Cơ chế Ngắt &amp; DMA</h4><span class="chip time">15 phút</span><span class="chip">Phân tích</span></div>
+            <ol>
+              <li>Dùng mô phỏng <em>Xử lý nhiều Ngắt</em> ở trên để so sánh thứ tự hoàn thành của Ngắt X và Ngắt Y trong 2 chế độ: <strong>Tuần tự</strong> và <strong>Ưu tiên (Y &gt; X)</strong>. Tại sao khi nhảy sang ISR, CPU bắt buộc phải cất giá trị hiện tại của <code>PC</code>?</li>
+              <li>Giải thích bằng 2–3 câu: vì sao khi sao chép tệp dung lượng lớn từ ổ SSD vào RAM, kỹ thuật <strong>DMA</strong> hiệu quả hơn nhiều so với việc để CPU tự đọc từng byte qua cổng I/O?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <!-- QUIZ BÀI 2.2 -->
+          <div class="quiz" data-quiz="kientruc2">
+            <h3>Quiz Bài 2.2: Hệ thống Máy tính, Chu trình Lệnh, Ngắt &amp; Bus</h3>
+            <p class="muted small">6 câu hỏi kiểm tra nắm vững nguyên lý hoạt động và kết nối hệ thống. Đạt từ 80% (ít nhất 5/6 câu) để hoàn thành bài học.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-2-1.html"><span>← Bài trước (2.1)</span><b>Giới thiệu chung &amp; Hiệu năng CPU</b></a>
+          <a class="pager-link next" href="./bai-2-3.html"><span>Tiếp theo (2.3) →</span><b>Hệ đếm, Logic số &amp; Số nguyên Bù 2</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

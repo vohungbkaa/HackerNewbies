@@ -20,7 +20,7 @@
 
   /* ============ TIẾN ĐỘ (lưu localStorage đồng bộ giữa các trang) ============ */
   var STORAGE_KEY = "hhmt_p1_progress_v1";
-  var TOTAL = 32; /* 14 bài tập + 7 checklist lab + 4 nhiệm vụ terminal + 7 quiz */
+  var TOTAL = 40; /* 19 bài tập + 7 checklist lab + 4 nhiệm vụ terminal + 10 quiz */
 
   function loadState() {
     try {
@@ -56,7 +56,10 @@
 
   var NAVMAP = {
     phaply: "bai-1",
-    kientruc: "bai-2",
+    kientruc1: "bai-2-1",
+    kientruc2: "bai-2-2",
+    kientruc3: "bai-2-3",
+    kientruc4: "bai-2-4",
     hedieuhanh: "bai-3",
     mang: "bai-4",
     linux: "bai-5",
@@ -277,6 +280,708 @@
       }
       out.classList.add("show");
     });
+  }
+
+  /* ============ MÁY TÍNH HIỆU NĂNG CPU (Bài 2.1) ============ */
+  var perfCalcBtn = document.getElementById("perfCalcBtn");
+  if (perfCalcBtn) {
+    function calcPerf() {
+      var fGhz = parseFloat(document.getElementById("perfFreq").value);
+      var icM = parseFloat(document.getElementById("perfIc").value);
+      var cpi = parseFloat(document.getElementById("perfCpi").value);
+      var err = document.getElementById("perfErr");
+      var out = document.getElementById("perfOut");
+      if (!isFinite(fGhz) || !isFinite(icM) || !isFinite(cpi) || fGhz <= 0 || icM <= 0 || cpi <= 0) {
+        err.classList.add("show");
+        out.classList.remove("show");
+        return;
+      }
+      err.classList.remove("show");
+      var t0Ns = 1 / fGhz;
+      var totalCycles = icM * 1e6 * cpi;
+      var tCpuSec = totalCycles / (fGhz * 1e9);
+      var mips = (fGhz * 1e3) / cpi;
+      document.getElementById("outPerfT0").textContent = Number(t0Ns.toFixed(4)) + " ns";
+      document.getElementById("outPerfN").textContent = (totalCycles / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 3 }) + " tỷ chu kỳ";
+      document.getElementById("outPerfT").textContent = tCpuSec.toLocaleString("vi-VN", { maximumFractionDigits: 4 }) + " giây";
+      document.getElementById("outPerfMips").textContent = mips.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " MIPS";
+      out.classList.add("show");
+    }
+    perfCalcBtn.addEventListener("click", calcPerf);
+    calcPerf();
+  }
+
+  /* ============ MÔ PHỎNG ĐỘNG BÀI 2.2 (NHẬN LỆNH, NGẮT, BUS) ============ */
+  function animateDotLine(dotEl, x1, y1, x2, y2, ms, onDone) {
+    if (!dotEl) { if (onDone) onDone(); return; }
+    dotEl.setAttribute("opacity", "1");
+    var t0 = performance.now();
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / ms);
+      dotEl.setAttribute("cx", (x1 + (x2 - x1) * p).toFixed(1));
+      dotEl.setAttribute("cy", (y1 + (y2 - y1) * p).toFixed(1));
+      if (p < 1) requestAnimationFrame(frame);
+      else if (onDone) onDone();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* 1. Chu trình Nhận lệnh (PC -> RAM -> IR) & Rẽ nhánh */
+  var fetchStepBtn = document.getElementById("fetchStepBtn");
+  if (fetchStepBtn) {
+    var fDot = document.getElementById("fDot");
+    var fPcVal = document.getElementById("fPcVal");
+    var fIrVal = document.getElementById("fIrVal");
+    var fCuVal = document.getElementById("fCuVal");
+    var fLog = document.getElementById("fetchLog");
+    var fAutoBtn = document.getElementById("fetchAutoBtn");
+    var fResetBtn = document.getElementById("fetchResetBtn");
+    var fMems = [0, 1, 2, 3].map(function (i) { return document.getElementById("fMem" + i); });
+    var fBoxes = ["fBoxPc", "fBoxIr", "fBoxCu"].map(function (id) { return document.getElementById(id); });
+    var fetchSteps = [
+      { mem: 0, pc: "0x3004", ir: "— (chưa nạp) —", cu: "Phát địa chỉ 0x3004", anim: [308, 90, 486, 90], hl: "fBoxPc", msg: "Bước 1 (Fetch): PC phát địa chỉ 0x3004 lên Bus địa chỉ để tìm Lệnh 1 trong RAM." },
+      { mem: 0, pc: "0x3008", ir: "LOAD R1", cu: "PC tự động tăng +4", anim: [490, 166, 314, 166], hl: "fBoxIr", msg: "Bước 2 (Nạp & Tăng PC): Copy lệnh LOAD R1 vào IR; PC tự động tăng +4 thành 0x3008 để trỏ sang lệnh kế tiếp." },
+      { mem: 0, pc: "0x3008", ir: "LOAD R1", cu: "Thực thi: Đọc dữ liệu vào R1", anim: null, hl: "fBoxCu", msg: "Bước 3 (Execute): CU giải mã và thực thi LOAD R1." },
+      { mem: 1, pc: "0x3008", ir: "LOAD R1", cu: "Phát địa chỉ 0x3008", anim: [308, 90, 486, 90], hl: "fBoxPc", msg: "Bước 4 (Fetch): PC trỏ tới 0x3008 → tìm Lệnh 2 (ADD R1, R2) trong RAM." },
+      { mem: 1, pc: "0x300C", ir: "ADD R1, R2", cu: "ALU cộng R1 + R2", anim: [490, 166, 314, 166], hl: "fBoxIr", msg: "Bước 5 (Nạp & Thực thi): Nạp ADD R1, R2 vào IR, PC tăng +4 thành 0x300C; ALU tính cộng nội bộ trong CPU." },
+      { mem: 2, pc: "0x300C", ir: "ADD R1, R2", cu: "Phát địa chỉ 0x300C", anim: [308, 90, 486, 90], hl: "fBoxPc", msg: "Bước 6 (Fetch): PC phát 0x300C → tìm Lệnh 3 là lệnh rẽ nhánh JUMP 0x3014." },
+      { mem: 2, pc: "0x3014", ir: "JUMP 0x3014", cu: "Ghi đè PC ← 0x3014!", anim: [490, 166, 314, 166], hl: "fBoxPc", msg: "Bước 7 (Rẽ nhánh): Sau khi nạp JUMP 0x3014 vào IR, lệnh thực thi ghi đè trực tiếp địa chỉ đích 0x3014 vào PC!" },
+      { mem: 3, pc: "0x3018", ir: "STORE R1", cu: "Thực thi tại đích 0x3014", anim: [308, 90, 486, 90], hl: "fBoxCu", msg: "Bước 8 (Nhảy thành công): CPU nhận lệnh tại 0x3014 (STORE R1) thay vì lệnh tuần tự — PC tăng tiếp lên 0x3018." }
+    ];
+    var fIdx = 0;
+    var fTimer = null;
+    function clearFetchHl() {
+      fMems.concat(fBoxes).forEach(function (el) { if (el) el.classList.remove("svg-hl"); });
+    }
+    function runFetchStep() {
+      if (fIdx >= fetchSteps.length) fIdx = 0;
+      var s = fetchSteps[fIdx++];
+      clearFetchHl();
+      if (fMems[s.mem]) fMems[s.mem].classList.add("svg-hl");
+      var hb = document.getElementById(s.hl);
+      if (hb) hb.classList.add("svg-hl");
+      fPcVal.textContent = s.pc;
+      fIrVal.textContent = s.ir;
+      fCuVal.textContent = s.cu;
+      fLog.innerHTML = s.msg;
+      if (s.anim) animateDotLine(fDot, s.anim[0], s.anim[1], s.anim[2], s.anim[3], 550);
+      else fDot.setAttribute("opacity", "0");
+    }
+    fetchStepBtn.addEventListener("click", runFetchStep);
+    fAutoBtn.addEventListener("click", function () {
+      if (fTimer) {
+        clearInterval(fTimer); fTimer = null;
+        fAutoBtn.textContent = "Tự động chạy";
+        return;
+      }
+      fAutoBtn.textContent = "Tạm dừng";
+      runFetchStep();
+      fTimer = setInterval(function () {
+        if (fIdx >= fetchSteps.length) {
+          clearInterval(fTimer); fTimer = null;
+          fAutoBtn.textContent = "Tự động chạy";
+          return;
+        }
+        runFetchStep();
+      }, 1600);
+    });
+    fResetBtn.addEventListener("click", function () {
+      if (fTimer) { clearInterval(fTimer); fTimer = null; fAutoBtn.textContent = "Tự động chạy"; }
+      fIdx = 0;
+      clearFetchHl();
+      fDot.setAttribute("opacity", "0");
+      fPcVal.textContent = "0x3004";
+      fIrVal.textContent = "— (chưa nạp) —";
+      fCuVal.textContent = "Sẵn sàng nhận lệnh";
+      fLog.innerHTML = "Đã reset về trạng thái ban đầu (PC = 0x3004). Bấm <strong>Bước tiếp theo</strong> để chạy lại.";
+    });
+  }
+
+  /* 2. Xử lý nhiều Ngắt (Tuần tự vs Ưu tiên) */
+  var irqSeqBtn = document.getElementById("irqSeqBtn");
+  var irqPrioBtn = document.getElementById("irqPrioBtn");
+  if (irqSeqBtn && irqPrioBtn) {
+    var irqDot = document.getElementById("irqDot");
+    var irqPath = document.getElementById("irqPath");
+    var irqLog = document.getElementById("irqLog");
+    var irqBoxes = {
+      main: document.getElementById("irqBoxMain"),
+      x: document.getElementById("irqBoxX"),
+      y: document.getElementById("irqBoxY")
+    };
+    var irqRunId = 0;
+    function playIrq(mode) {
+      var myRun = ++irqRunId;
+      var seq = mode === "seq" ? [
+        { p: [139, 94, 139, 132], b: "main", msg: "1) CPU đang chạy Chương trình chính. Ngắt X và Ngắt Y cùng gửi đến." },
+        { p: [139, 132, 400, 104], b: "x", msg: "2) Tạm dừng chương trình chính, cất PC lên Stack → nhảy sang xử lý Ngắt X." },
+        { p: [400, 104, 400, 194], b: "x", msg: "3) Chế độ Tuần tự: chạy XONG HOÀN TOÀN Ngắt X (Ngắt Y phải chờ)." },
+        { p: [400, 194, 661, 104], b: "y", msg: "4) Xong Ngắt X → mới chuyển tiếp sang xử lý Ngắt Y." },
+        { p: [661, 104, 661, 194], b: "y", msg: "5) Thực thi trọn vẹn chương trình con xử lý Ngắt Y." },
+        { p: [661, 194, 139, 148], b: "main", msg: "6) Khôi phục ngữ cảnh & PC → quay về tiếp tục Chương trình chính." },
+        { p: [139, 148, 139, 202], b: "main", msg: "Hoàn tất (Tuần tự): Thứ tự xong là Ngắt X → Ngắt Y → Chương trình chính." }
+      ] : [
+        { p: [139, 94, 139, 132], b: "main", msg: "1) CPU đang chạy Chương trình chính thì có Ngắt X gửi đến." },
+        { p: [139, 132, 400, 104], b: "x", msg: "2) Cất PC của chương trình chính → nhảy sang xử lý Ngắt X." },
+        { p: [400, 104, 400, 148], b: "x", msg: "3) Đang chạy dở Ngắt X thì Ngắt Y (ưu tiên CAO hơn) xuất hiện!" },
+        { p: [400, 148, 661, 104], b: "y", msg: "4) Tạm dừng Ngắt X, cất ngữ cảnh Ngắt X → nhảy ngay sang xử lý Ngắt Y." },
+        { p: [661, 104, 661, 194], b: "y", msg: "5) Thực thi xong hoàn toàn Ngắt Y trước." },
+        { p: [661, 194, 400, 156], b: "x", msg: "6) Quay lại tiếp tục phần còn dang dở của Ngắt X cho tới khi xong." },
+        { p: [400, 156, 400, 198], b: "x", msg: "7) Hoàn thành Ngắt X → khôi phục PC để về Chương trình chính." },
+        { p: [400, 198, 139, 152], b: "main", msg: "8) Trở về đúng lệnh kế tiếp của Chương trình chính (thứ tự xong: Y → X → Chính)." }
+      ];
+      var dStr = "M " + seq[0].p[0] + " " + seq[0].p[1];
+      function step(i) {
+        if (myRun !== irqRunId || i >= seq.length) return;
+        var s = seq[i];
+        Object.keys(irqBoxes).forEach(function (k) { irqBoxes[k].classList.remove("svg-hl"); });
+        irqBoxes[s.b].classList.add("svg-hl");
+        dStr += " L " + s.p[2] + " " + s.p[3];
+        irqPath.setAttribute("d", dStr);
+        irqLog.textContent = s.msg;
+        animateDotLine(irqDot, s.p[0], s.p[1], s.p[2], s.p[3], 650, function () {
+          setTimeout(function () { step(i + 1); }, 650);
+        });
+      }
+      step(0);
+    }
+    irqSeqBtn.addEventListener("click", function () { playIrq("seq"); });
+    irqPrioBtn.addEventListener("click", function () { playIrq("prio"); });
+  }
+
+  /* 3. Mô phỏng 3 đường Bus (Đọc RAM / Ghi RAM / Ngắt) */
+  var busReadBtn = document.getElementById("busReadBtn");
+  if (busReadBtn) {
+    var busWriteBtn = document.getElementById("busWriteBtn");
+    var busIrqBtn = document.getElementById("busIrqBtn");
+    var bDot = document.getElementById("bDot");
+    var bLine = document.getElementById("bActiveLine");
+    var bLog = document.getElementById("busLog");
+    var bMods = {
+      cpu: document.getElementById("bCpu"),
+      mem: document.getElementById("bMem"),
+      io: document.getElementById("bIo")
+    };
+    var busRunId = 0;
+    function playBus(type) {
+      var myRun = ++busRunId;
+      var steps = type === "read" ? [
+        { seg: [130, 126, 400, 126], hl: ["cpu", "mem"], msg: "1) Bus Địa chỉ: CPU phát địa chỉ ngăn nhớ cần đọc tới Bộ nhớ chính." },
+        { seg: [130, 234, 400, 234], hl: ["cpu", "mem"], msg: "2) Bus Điều khiển: CPU phát tín hiệu Memory Read (MEMR) để mở ngăn nhớ." },
+        { seg: [400, 180, 130, 180], hl: ["mem", "cpu"], msg: "3) Bus Dữ liệu: Nội dung ngăn nhớ (lệnh hoặc dữ liệu) chạy từ RAM về CPU." }
+      ] : type === "write" ? [
+        { seg: [130, 126, 400, 126], hl: ["cpu", "mem"], msg: "1) Bus Địa chỉ: CPU phát địa chỉ ngăn nhớ đích tới Bộ nhớ chính." },
+        { seg: [130, 180, 400, 180], hl: ["cpu", "mem"], msg: "2) Bus Dữ liệu: CPU đưa dữ liệu cần ghi ra chờ sẵn trên Bus dữ liệu." },
+        { seg: [130, 234, 400, 234], hl: ["cpu", "mem"], msg: "3) Bus Điều khiển: CPU phát tín hiệu Memory Write (MEMW) → dữ liệu được ghi vào ngăn nhớ." }
+      ] : [
+        { seg: [670, 234, 130, 234], hl: ["io", "cpu"], msg: "1) Bus Điều khiển: Module Vào ra gửi tín hiệu yêu cầu ngắt (INTR) tới CPU." },
+        { seg: [130, 234, 670, 234], hl: ["cpu", "io"], msg: "2) Bus Điều khiển: CPU kiểm tra xong lệnh hiện tại, phát tín hiệu chấp nhận ngắt (INTA)." },
+        { seg: [670, 180, 130, 180], hl: ["io", "cpu"], msg: "3) Bus Dữ liệu: Sau khi nhảy vào ISR, dữ liệu từ thiết bị I/O được truyền vào CPU." }
+      ];
+      function run(i) {
+        if (myRun !== busRunId || i >= steps.length) return;
+        var s = steps[i];
+        Object.keys(bMods).forEach(function (k) { bMods[k].classList.remove("svg-hl"); });
+        s.hl.forEach(function (k) { bMods[k].classList.add("svg-hl"); });
+        bLine.setAttribute("x1", s.seg[0]); bLine.setAttribute("y1", s.seg[1]);
+        bLine.setAttribute("x2", s.seg[2]); bLine.setAttribute("y2", s.seg[3]);
+        bLine.setAttribute("opacity", "1");
+        bLog.textContent = s.msg;
+        animateDotLine(bDot, s.seg[0], s.seg[1], s.seg[2], s.seg[3], 750, function () {
+          setTimeout(function () { run(i + 1); }, 700);
+        });
+      }
+      run(0);
+    }
+    busReadBtn.addEventListener("click", function () { playBus("read"); });
+    busWriteBtn.addEventListener("click", function () { playBus("write"); });
+    busIrqBtn.addEventListener("click", function () { playBus("irq"); });
+  }
+
+  /* ============ MÔ PHỎNG ĐỘNG BÀI 2.3 (BỘ CỘNG 4-BIT, BÙ 2, CỘNG/TRỪ) ============ */
+  function toBin(n, bits) {
+    var mask = (1 << bits) - 1;
+    var s = ((n & mask) >>> 0).toString(2);
+    while (s.length < bits) s = "0" + s;
+    return s;
+  }
+  function fmtBin4(s) {
+    return s.replace(/(.{4})(?=.)/g, "$1 ");
+  }
+  function toSigned8(u8) {
+    u8 &= 0xff;
+    return u8 >= 128 ? u8 - 256 : u8;
+  }
+
+  /* 1. Bộ cộng 4-bit Ripple-Carry */
+  var adderRunBtn = document.getElementById("adderRunBtn");
+  if (adderRunBtn) {
+    var faDot = document.getElementById("faDot");
+    var adderLog = document.getElementById("adderLog");
+    var adderRunId = 0;
+    var faX = [669, 493, 317, 141];
+    var carrySegs = [
+      [774, 116, 740, 116],
+      [600, 116, 564, 116],
+      [424, 116, 388, 116],
+      [248, 116, 212, 116],
+      [72, 116, 34, 116]
+    ];
+    function runAdder() {
+      var a = parseInt(document.getElementById("addNumA").value, 10);
+      var b = parseInt(document.getElementById("addNumB").value, 10);
+      if (isNaN(a) || isNaN(b) || a < 0 || a > 15 || b < 0 || b > 15) {
+        adderLog.textContent = "Vui lòng nhập A và B là số nguyên từ 0 đến 15.";
+        return;
+      }
+      var myRun = ++adderRunId;
+      var aBin = toBin(a, 4), bBin = toBin(b, 4);
+      for (var i = 0; i < 4; i++) {
+        var bitA = (a >> i) & 1, bitB = (b >> i) & 1;
+        document.getElementById("faIn" + i).textContent = "A" + i + "=" + bitA + ", B" + i + "=" + bitB;
+        document.getElementById("faS" + i).textContent = "S" + i + " = ?";
+        document.getElementById("faBox" + i).classList.remove("svg-hl");
+      }
+      document.getElementById("faC1").textContent = "C1=?";
+      document.getElementById("faC2").textContent = "C2=?";
+      document.getElementById("faC3").textContent = "C3=?";
+      document.getElementById("faCout").textContent = "C=?";
+
+      var carry = 0;
+      var sumBits = [0, 0, 0, 0];
+      function step(i) {
+        if (myRun !== adderRunId) return;
+        for (var k = 0; k < 4; k++) document.getElementById("faBox" + k).classList.remove("svg-hl");
+        if (i >= 4) {
+          document.getElementById("faCout").textContent = "C=" + carry;
+          var total = a + b;
+          var s4 = toBin(total, 4);
+          adderLog.innerHTML = "Hoàn tất! <strong>" + a + "</strong> (<code>" + aBin + "</code>) + <strong>" + b + "</strong> (<code>" + bBin + "</code>) = <code>" + s4 + "</code>, bit nhớ ra <code>C_out = " + carry + "</code> (tổng thực = " + total + (carry ? " — tràn 4-bit không dấu!" : "") + ").";
+          animateDotLine(faDot, carrySegs[4][0], carrySegs[4][1], carrySegs[4][2], carrySegs[4][3], 450);
+          return;
+        }
+        var bitA = (a >> i) & 1, bitB = (b >> i) & 1;
+        var sum = bitA + bitB + carry;
+        var sBit = sum & 1;
+        var nextCarry = (sum >> 1) & 1;
+        sumBits[i] = sBit;
+        document.getElementById("faBox" + i).classList.add("svg-hl");
+        document.getElementById("faTxt" + i).textContent = bitA + " + " + bitB + " + " + carry + " = " + sBit + " (nhớ " + nextCarry + ")";
+        document.getElementById("faS" + i).textContent = "S" + i + " = " + sBit;
+        adderLog.textContent = "Tầng FA" + i + ": " + bitA + " + " + bitB + " + C" + i + "(" + carry + ") → S" + i + " = " + sBit + ", đẩy bit nhớ C" + (i + 1) + " = " + nextCarry + " sang trái.";
+        var seg = carrySegs[i];
+        animateDotLine(faDot, seg[0], seg[1], seg[2], seg[3], 420, function () {
+          if (myRun !== adderRunId) return;
+          if (i < 3) document.getElementById("faC" + (i + 1)).textContent = "C" + (i + 1) + "=" + nextCarry;
+          carry = nextCarry;
+          setTimeout(function () { step(i + 1); }, 380);
+        });
+      }
+      step(0);
+    }
+    adderRunBtn.addEventListener("click", runAdder);
+    runAdder();
+  }
+
+  /* 2. Trục số tròn 8-bit & Bù 2 + Sign-Extend */
+  var twosInput = document.getElementById("twosInput");
+  if (twosInput) {
+    var ringHand = document.getElementById("ringHand");
+    var ringDot = document.getElementById("ringDot");
+    var ringVal = document.getElementById("ringVal");
+    var twosLog = document.getElementById("twosLog");
+    var curVal = 42;
+    function renderTwos(v, note) {
+      curVal = toSigned8(v);
+      twosInput.value = curVal;
+      var u8 = curVal & 0xff;
+      var bin8 = toBin(u8, 8);
+      var ones8 = toBin((~u8) & 0xff, 8);
+      var hex8 = "0x" + u8.toString(16).toUpperCase().padStart(2, "0");
+      var ext16 = (curVal < 0 ? "11111111" : "00000000") + bin8;
+      document.getElementById("outTwosBin").textContent = fmtBin4(bin8);
+      document.getElementById("outTwosHex").textContent = hex8;
+      document.getElementById("outTwosOnes").textContent = fmtBin4(ones8);
+      document.getElementById("outTwosExt").textContent = fmtBin4(ext16);
+      ringVal.textContent = (curVal > 0 ? "+" : "") + curVal;
+      /* Map signed 8-bit: 0 at top (-90 deg), +127 clockwise near bottom-right, -128 bottom-left */
+      var angle = (curVal / 128) * Math.PI - Math.PI / 2;
+      var dx = 140 + Math.cos(angle) * 96;
+      var dy = 140 + Math.sin(angle) * 96;
+      var hx = 140 + Math.cos(angle) * 84;
+      var hy = 140 + Math.sin(angle) * 84;
+      ringHand.setAttribute("x2", hx.toFixed(1));
+      ringHand.setAttribute("y2", hy.toFixed(1));
+      ringDot.setAttribute("cx", dx.toFixed(1));
+      ringDot.setAttribute("cy", dy.toFixed(1));
+      if (note) twosLog.innerHTML = note;
+    }
+    twosInput.addEventListener("input", function () {
+      var n = parseInt(twosInput.value, 10);
+      if (!isNaN(n) && n >= -128 && n <= 127) {
+        renderTwos(n, "Giá trị <strong>" + n + "</strong>: bit dấu = <code>" + (n < 0 ? "1 (âm)" : "0 (không âm)") + "</code> → Sign-Extend 16-bit nhân bản bit <code>" + (n < 0 ? "1" : "0") + "</code> sang trái.");
+      }
+    });
+    document.getElementById("twosPlusBtn").addEventListener("click", function () {
+      var ov = curVal === 127;
+      renderTwos(curVal + 1, ov ? "<strong>OVERFLOW!</strong> +127 (<code>0111 1111</code>) + 1 quay vòng vượt vạch đỏ sang <strong>−128</strong> (<code>1000 0000</code>)!" : "Cộng 1 → <strong>" + toSigned8(curVal + 1) + "</strong>.");
+    });
+    document.getElementById("twosMinusBtn").addEventListener("click", function () {
+      var ov = curVal === -128;
+      renderTwos(curVal - 1, ov ? "<strong>OVERFLOW!</strong> −128 (<code>1000 0000</code>) − 1 quay vòng vượt vạch đỏ sang <strong>+127</strong> (<code>0111 1111</code>)!" : "Trừ 1 → <strong>" + toSigned8(curVal - 1) + "</strong>.");
+    });
+    document.getElementById("twosNegBtn").addEventListener("click", function () {
+      var prev = curVal;
+      var neg = toSigned8(-prev);
+      renderTwos(neg, prev === -128 ? "<strong>Đặc biệt!</strong> Lấy Bù 2 của <strong>−128</strong> (<code>1000 0000</code>): đảo bit thành <code>0111 1111</code>, cộng 1 quay lại đúng <strong>−128</strong> (vì 8-bit không có +128)!" : "Đảo dấu (Bù 2 = Bù 1 + 1) của " + prev + " → <strong>" + neg + "</strong>.");
+    });
+    document.getElementById("twosEdgeBtn").addEventListener("click", function () {
+      renderTwos(127, "Đang ở cực đại 8-bit có dấu <strong>+127</strong> (<code>0111 1111</code>). Hãy bấm <strong>+ 1</strong> để xem hiện tượng tràn số!");
+    });
+    renderTwos(42);
+  }
+
+  /* 3. Phòng thí nghiệm Cộng / Trừ 8-bit Bù 2 */
+  var asCalcBtn = document.getElementById("asCalcBtn");
+  if (asCalcBtn) {
+    function runAddSub() {
+      var x = parseInt(document.getElementById("asX").value, 10);
+      var y = parseInt(document.getElementById("asY").value, 10);
+      var op = document.getElementById("asOp").value;
+      var err = document.getElementById("asErr");
+      var out = document.getElementById("asOut");
+      if (isNaN(x) || isNaN(y) || x < -128 || x > 127 || y < -128 || y > 127) {
+        err.classList.add("show"); out.classList.remove("show"); return;
+      }
+      err.classList.remove("show");
+      var uX = x & 0xff;
+      var uY = y & 0xff;
+      var effY = op === "sub" ? ((~uY) & 0xff) : uY;
+      var cin = op === "sub" ? 1 : 0;
+      var rawSum = uX + effY + cin;
+      var cout = (rawSum >> 8) & 1;
+      var resU8 = rawSum & 0xff;
+      var resS8 = toSigned8(resU8);
+      var exact = op === "sub" ? (x - y) : (x + y);
+      var overflow = exact < -128 || exact > 127;
+
+      document.getElementById("outAsX").textContent = fmtBin4(toBin(uX, 8)) + " (" + x + ")";
+      document.getElementById("lblAsY").textContent = op === "sub" ? "~Y (Bù 1 của Y) + C_in=1" : "Y (8-bit Bù 2)";
+      document.getElementById("outAsY").textContent = op === "sub" ? fmtBin4(toBin(effY, 8)) + " + 1" : fmtBin4(toBin(uY, 8)) + " (" + y + ")";
+      document.getElementById("outAsRes").textContent = fmtBin4(toBin(resU8, 8)) + " (" + resS8 + ")";
+      document.getElementById("outAsFlags").textContent = "Carry=" + cout + " · " + (overflow ? "OVERFLOW!" : "Hợp lệ");
+      document.getElementById("asLog").innerHTML = overflow
+        ? "<strong>TRÀN SỐ (OVERFLOW)!</strong> Kết quả toán học là <strong>" + exact + "</strong> nằm ngoài dải [−128, +127], nên ALU 8-bit ra <strong>" + resS8 + "</strong> (dấu bị đảo ngược, bỏ qua Carry Out = " + cout + ")."
+        : "<strong>Hợp lệ!</strong> Kết quả ALU 8-bit = <strong>" + resS8 + "</strong> khớp kết quả toán học (" + exact + "). Chú ý: Carry Out = " + cout + " được bỏ qua với số nguyên có dấu.";
+      out.classList.add("show");
+    }
+    asCalcBtn.addEventListener("click", runAddSub);
+    document.querySelectorAll("[data-as-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-as-preset").split(",");
+        document.getElementById("asX").value = parts[0];
+        document.getElementById("asOp").value = parts[1];
+        document.getElementById("asY").value = parts[2];
+        runAddSub();
+      });
+    });
+    runAddSub();
+  }
+
+  /* ============ MÔ PHỎNG ĐỘNG BÀI 2.4 (NHÂN, CHIA, IEEE 754) ============ */
+  function spacedBits(n, bits) {
+    return toBin(n, bits).split("").join(" ");
+  }
+
+  /* 1. Bộ nhân 4-bit không dấu (C | A | Q) */
+  var mulStepBtn = document.getElementById("mulStepBtn");
+  if (mulStepBtn) {
+    var mDot = document.getElementById("mDot");
+    var mLog = document.getElementById("mulLog");
+    var mAutoBtn = document.getElementById("mulAutoBtn");
+    var mResetBtn = document.getElementById("mulResetBtn");
+    var mBoxes = ["mBoxM", "mBoxAdd", "mBoxC", "mBoxA", "mBoxQ"].map(function (id) { return document.getElementById(id); });
+    var mSteps = [], mIdx = 0, mTimer = null;
+
+    function buildMulSteps(M, Q0) {
+      var steps = [];
+      var C = 0, A = 0, Q = Q0;
+      for (var r = 1; r <= 4; r++) {
+        var q0 = Q & 1;
+        if (q0 === 1) {
+          var sum = A + M;
+          C = (sum >> 4) & 1;
+          A = sum & 0xf;
+          steps.push({
+            r: r, C: C, A: A, Q: Q, op: "Q₀=1 → Cộng A + M",
+            hl: ["mBoxAdd", "mBoxA", "mBoxC"], anim: [450, 80, 290, 134],
+            msg: "Vòng " + r + " (Bước Cộng): Vì bit phải nhất Q₀ = 1 → cộng A ← A + M = <code>" + toBin(A, 4) + "</code>, bit nhớ C = " + C + "."
+          });
+        } else {
+          steps.push({
+            r: r, C: C, A: A, Q: Q, op: "Q₀=0 → Không cộng",
+            hl: ["mBoxQ"], anim: null,
+            msg: "Vòng " + r + " (Kiểm tra): Vì bit phải nhất Q₀ = 0 → bỏ qua phép cộng, chuẩn bị dịch phải."
+          });
+        }
+        var combined = (C << 8) | (A << 4) | Q;
+        combined >>= 1;
+        C = (combined >> 8) & 1;
+        A = (combined >> 4) & 0xf;
+        Q = combined & 0xf;
+        var done = r === 4;
+        var prod = (A << 4) | Q;
+        steps.push({
+          r: r, C: C, A: A, Q: Q, op: done ? "Xong! Tích = " + prod : "Dịch phải C → A → Q",
+          hl: done ? ["mBoxA", "mBoxQ"] : ["mBoxC", "mBoxA", "mBoxQ"], anim: [85, 172, 584, 172],
+          msg: done
+            ? "Vòng 4 (Hoàn tất!): Dịch phải lần cuối → Tích 8-bit nằm trong <strong>A | Q</strong> = <code>" + toBin(A, 4) + " " + toBin(Q, 4) + "₂</code> = <strong>" + prod + "</strong> (= " + M + " × " + Q0 + ")."
+            : "Vòng " + r + " (Dịch phải): Dịch liên hoàn 0 → C → A → Q thành C=" + C + ", A=<code>" + toBin(A, 4) + "</code>, Q=<code>" + toBin(Q, 4) + "</code>."
+        });
+      }
+      return steps;
+    }
+
+    function resetMul() {
+      if (mTimer) { clearInterval(mTimer); mTimer = null; mAutoBtn.textContent = "Tự động chạy"; }
+      var M = parseInt(document.getElementById("mulM").value, 10);
+      var Q = parseInt(document.getElementById("mulQ").value, 10);
+      if (isNaN(M) || isNaN(Q) || M < 0 || M > 15 || Q < 0 || Q > 15) {
+        mLog.textContent = "Vui lòng nhập M và Q từ 0 đến 15.";
+        return false;
+      }
+      mSteps = buildMulSteps(M, Q);
+      mIdx = 0;
+      mBoxes.forEach(function (b) { if (b) b.classList.remove("svg-hl"); });
+      document.getElementById("mValM").textContent = toBin(M, 4) + " (" + M + ")";
+      document.getElementById("mValC").textContent = "0";
+      document.getElementById("mValA").textContent = "0 0 0 0";
+      document.getElementById("mValQ").textContent = spacedBits(Q, 4);
+      document.getElementById("mValOp").textContent = "Chờ xét Q₀…";
+      document.getElementById("mValStep").textContent = "0 / 4";
+      mDot.setAttribute("opacity", "0");
+      mLog.innerHTML = "Khởi tạo: M = <code>" + toBin(M, 4) + "</code> (" + M + "), Q = <code>" + toBin(Q, 4) + "</code> (" + Q + "), C = 0, A = 0000. Bấm <strong>Bước tiếp theo</strong>.";
+      return true;
+    }
+
+    function stepMul() {
+      if (!mSteps.length || mIdx >= mSteps.length) {
+        if (!resetMul()) return;
+      }
+      var s = mSteps[mIdx++];
+      mBoxes.forEach(function (b) { if (b) b.classList.remove("svg-hl"); });
+      s.hl.forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("svg-hl"); });
+      document.getElementById("mValC").textContent = String(s.C);
+      document.getElementById("mValA").textContent = spacedBits(s.A, 4);
+      document.getElementById("mValQ").textContent = spacedBits(s.Q, 4);
+      document.getElementById("mValOp").textContent = s.op;
+      document.getElementById("mValStep").textContent = s.r + " / 4";
+      mLog.innerHTML = s.msg;
+      if (s.anim) animateDotLine(mDot, s.anim[0], s.anim[1], s.anim[2], s.anim[3], 520);
+      else mDot.setAttribute("opacity", "0");
+    }
+
+    mulStepBtn.addEventListener("click", stepMul);
+    mResetBtn.addEventListener("click", resetMul);
+    mAutoBtn.addEventListener("click", function () {
+      if (mTimer) { clearInterval(mTimer); mTimer = null; mAutoBtn.textContent = "Tự động chạy"; return; }
+      if (mIdx >= mSteps.length && !resetMul()) return;
+      mAutoBtn.textContent = "Tạm dừng";
+      stepMul();
+      mTimer = setInterval(function () {
+        if (mIdx >= mSteps.length) { clearInterval(mTimer); mTimer = null; mAutoBtn.textContent = "Tự động chạy"; return; }
+        stepMul();
+      }, 1450);
+    });
+    document.getElementById("mulM").addEventListener("change", resetMul);
+    document.getElementById("mulQ").addEventListener("change", resetMul);
+    resetMul();
+  }
+
+  /* 2. Bộ chia 4-bit không dấu (Dịch trái & Trừ hồi phục) */
+  var divStepBtn = document.getElementById("divStepBtn");
+  if (divStepBtn) {
+    var dDot = document.getElementById("dDot");
+    var dLog = document.getElementById("divLog");
+    var dAutoBtn = document.getElementById("divAutoBtn");
+    var dResetBtn = document.getElementById("divResetBtn");
+    var dBoxes = ["dBoxM", "dBoxAlu", "dBoxA", "dBoxQ"].map(function (id) { return document.getElementById(id); });
+    var dSteps = [], dIdx = 0, dTimer = null;
+
+    function buildDivSteps(Q0, M) {
+      var steps = [];
+      var A = 0, Q = Q0;
+      for (var r = 1; r <= 4; r++) {
+        var combined = ((A << 4) | Q) << 1;
+        A = (combined >> 4) & 0x1f;
+        Q = combined & 0xf;
+        steps.push({
+          r: r, A: A & 0xf, Q: Q, op: "Dịch trái A ← Q",
+          hl: ["dBoxA", "dBoxQ"], anim: [566, 170, 234, 170],
+          msg: "Vòng " + r + " (Dịch trái): Đẩy bit cao của Q sang A → A = <code>" + toBin(A, 4) + "</code> (" + A + "), Q = <code>" + toBin(Q, 4) + "</code>."
+        });
+        var diff = A - M;
+        if (diff < 0) {
+          steps.push({
+            r: r, A: diff & 0xf, Q: Q, op: "A − M < 0 (Chưa chia được)",
+            hl: ["dBoxAlu", "dBoxA"], anim: [450, 80, 234, 132],
+            msg: "Vòng " + r + " (Trừ A − M): " + A + " − " + M + " = " + diff + " &lt; 0 → không chia được, chuẩn bị đặt Q₀ = 0 và cộng hồi phục A + M."
+          });
+          Q = Q & 0xe;
+          steps.push({
+            r: r, A: A & 0xf, Q: Q, op: "Hồi phục A + M, Q₀ = 0",
+            hl: ["dBoxA", "dBoxQ"], anim: [450, 80, 234, 132],
+            msg: "Vòng " + r + " (Hồi phục): Cộng trả A ← A + M = <code>" + toBin(A, 4) + "</code> (" + A + "), đặt bit thương Q₀ = 0."
+          });
+        } else {
+          A = diff;
+          Q = (Q & 0xe) | 1;
+          steps.push({
+            r: r, A: A & 0xf, Q: Q, op: "A − M ≥ 0 → Q₀ = 1",
+            hl: ["dBoxAlu", "dBoxA", "dBoxQ"], anim: [450, 80, 234, 132],
+            msg: "Vòng " + r + " (Chia được!): A ← A − M = <code>" + toBin(A, 4) + "</code> (" + A + ") ≥ 0 → giữ nguyên A và đặt bit thương Q₀ = 1."
+          });
+        }
+      }
+      steps[steps.length - 1].msg += " <strong>Hoàn tất!</strong> Thương Q = <strong>" + Q + "</strong> (<code>" + toBin(Q, 4) + "</code>), Số dư A = <strong>" + A + "</strong> (<code>" + toBin(A, 4) + "</code>).";
+      return steps;
+    }
+
+    function resetDiv() {
+      if (dTimer) { clearInterval(dTimer); dTimer = null; dAutoBtn.textContent = "Tự động chạy"; }
+      var Q = parseInt(document.getElementById("divQ").value, 10);
+      var M = parseInt(document.getElementById("divM").value, 10);
+      if (isNaN(Q) || isNaN(M) || Q < 0 || Q > 15 || M < 1 || M > 15) {
+        dLog.textContent = "Vui lòng nhập Q (0–15) và số chia M (1–15, khác 0).";
+        return false;
+      }
+      dSteps = buildDivSteps(Q, M);
+      dIdx = 0;
+      dBoxes.forEach(function (b) { if (b) b.classList.remove("svg-hl"); });
+      document.getElementById("dValM").textContent = toBin(M, 4) + " (" + M + ")";
+      document.getElementById("dValA").textContent = "0 0 0 0";
+      document.getElementById("dValQ").textContent = spacedBits(Q, 4);
+      document.getElementById("dValOp").textContent = "Sẵn sàng dịch trái…";
+      document.getElementById("dValStep").textContent = "0 / 4";
+      dDot.setAttribute("opacity", "0");
+      dLog.innerHTML = "Khởi tạo: Q = <code>" + toBin(Q, 4) + "</code> (" + Q + "), M = <code>" + toBin(M, 4) + "</code> (" + M + "), A = 0000. Bấm <strong>Bước tiếp theo</strong>.";
+      return true;
+    }
+
+    function stepDiv() {
+      if (!dSteps.length || dIdx >= dSteps.length) {
+        if (!resetDiv()) return;
+      }
+      var s = dSteps[dIdx++];
+      dBoxes.forEach(function (b) { if (b) b.classList.remove("svg-hl"); });
+      s.hl.forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("svg-hl"); });
+      document.getElementById("dValA").textContent = spacedBits(s.A, 4);
+      document.getElementById("dValQ").textContent = spacedBits(s.Q, 4);
+      document.getElementById("dValOp").textContent = s.op;
+      document.getElementById("dValStep").textContent = s.r + " / 4";
+      dLog.innerHTML = s.msg;
+      if (s.anim) animateDotLine(dDot, s.anim[0], s.anim[1], s.anim[2], s.anim[3], 520);
+      else dDot.setAttribute("opacity", "0");
+    }
+
+    divStepBtn.addEventListener("click", stepDiv);
+    dResetBtn.addEventListener("click", resetDiv);
+    dAutoBtn.addEventListener("click", function () {
+      if (dTimer) { clearInterval(dTimer); dTimer = null; dAutoBtn.textContent = "Tự động chạy"; return; }
+      if (dIdx >= dSteps.length && !resetDiv()) return;
+      dAutoBtn.textContent = "Tạm dừng";
+      stepDiv();
+      dTimer = setInterval(function () {
+        if (dIdx >= dSteps.length) { clearInterval(dTimer); dTimer = null; dAutoBtn.textContent = "Tự động chạy"; return; }
+        stepDiv();
+      }, 1500);
+    });
+    document.getElementById("divQ").addEventListener("change", resetDiv);
+    document.getElementById("divM").addEventListener("change", resetDiv);
+    resetDiv();
+  }
+
+  /* 3. Giải phẫu IEEE 754 32-bit (float) */
+  var ieeeFromDecBtn = document.getElementById("ieeeFromDecBtn");
+  if (ieeeFromDecBtn) {
+    var decIn = document.getElementById("ieeeDec");
+    var hexIn = document.getElementById("ieeeHex");
+    var iLog = document.getElementById("ieeeLog");
+
+    function renderIeeeFromBits(u32) {
+      var buf = new ArrayBuffer(4);
+      var dv = new DataView(buf);
+      dv.setUint32(0, u32 >>> 0, false);
+      var fVal = dv.getFloat32(0, false);
+      var hexStr = (u32 >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      var s = (u32 >>> 31) & 1;
+      var e = (u32 >>> 23) & 0xff;
+      var m = u32 & 0x7fffff;
+      var eBin = toBin(e, 8);
+      var mBin = toBin(m, 23);
+
+      hexIn.value = hexStr;
+      decIn.value = Object.is(fVal, -0) ? "-0" : String(fVal);
+      document.getElementById("iSvgS").textContent = String(s);
+      document.getElementById("iSvgSNote").textContent = s ? "Âm (−)" : "Dương (+)";
+      document.getElementById("iSvgE").textContent = fmtBin4(eBin);
+      document.getElementById("iSvgM").textContent = mBin;
+
+      var signTxt = s ? "−" : "+";
+      if (e === 0 && m === 0) {
+        document.getElementById("iSvgENote").textContent = "e = 0 (Quy ước ±0)";
+        document.getElementById("iSvgMNote").textContent = "m = 0…0";
+        iLog.innerHTML = "<strong>Giá trị đặc biệt " + signTxt + "0:</strong> e = <code>00000000</code>, m = <code>0…0</code> → Mã Hex: <code>0x" + hexStr + "</code>.";
+      } else if (e === 255 && m === 0) {
+        document.getElementById("iSvgENote").textContent = "e = 255 (Quy ước ±∞)";
+        document.getElementById("iSvgMNote").textContent = "m = 0…0";
+        iLog.innerHTML = "<strong>Giá trị đặc biệt " + signTxt + "∞ (Vô cực):</strong> e = <code>11111111</code>, m = <code>0…0</code> → Mã Hex: <code>0x" + hexStr + "</code>.";
+      } else if (e === 255 && m !== 0) {
+        document.getElementById("iSvgENote").textContent = "e = 255 (Quy ước NaN)";
+        document.getElementById("iSvgMNote").textContent = "m ≠ 0";
+        iLog.innerHTML = "<strong>Giá trị đặc biệt NaN (Not a Number):</strong> e = <code>11111111</code>, m ≠ 0 → Mã Hex: <code>0x" + hexStr + "</code>.";
+      } else if (e === 0) {
+        document.getElementById("iSvgENote").textContent = "e = 0 (Subnormal, E = −126)";
+        document.getElementById("iSvgMNote").textContent = "0," + mBin.replace(/0+$/, "") + "₂";
+        iLog.innerHTML = "<strong>Số dưới chuẩn (Subnormal):</strong> " + signTxt + "0," + mBin.replace(/0+$/, "") + "₂ × 2<sup>−126</sup> = <strong>" + fVal + "</strong> (Hex: <code>0x" + hexStr + "</code>).";
+      } else {
+        var E = e - 127;
+        var mTrim = mBin.replace(/0+$/, "") || "0";
+        document.getElementById("iSvgENote").textContent = "e = " + e + " → E = " + (E >= 0 ? "+" : "") + E;
+        document.getElementById("iSvgMNote").textContent = "1,m = 1," + mTrim + "₂";
+        var extra = (Number.isInteger(fVal) && Math.abs(fVal) <= 2147483647)
+          ? " · <em>So sánh:</em> nếu là <code>int</code> 32-bit thì mã Hex là <code>0x" + ((fVal | 0) >>> 0).toString(16).toUpperCase().padStart(8, "0") + "</code> (khác hoàn toàn!)."
+          : "";
+        iLog.innerHTML = "<strong>Công thức:</strong> " + signTxt + "1," + mTrim + "₂ × 2<sup>" + E + "</sup> = <strong>" + fVal + "</strong> · Mã Hex 32-bit: <code>0x" + hexStr + "</code>" + extra;
+      }
+    }
+
+    function encodeDec(raw) {
+      var str = String(raw).trim().replace(",", ".");
+      var num = str === "NaN" ? NaN : Number(str);
+      if (str !== "NaN" && isNaN(num)) {
+        iLog.textContent = "Vui lòng nhập số thực hợp lệ (ví dụ -13.375, 83.75, 0, Infinity, NaN).";
+        return;
+      }
+      var buf = new ArrayBuffer(4);
+      var dv = new DataView(buf);
+      dv.setFloat32(0, num, false);
+      renderIeeeFromBits(dv.getUint32(0, false));
+    }
+
+    ieeeFromDecBtn.addEventListener("click", function () { encodeDec(decIn.value); });
+    document.getElementById("ieeeFromHexBtn").addEventListener("click", function () {
+      var clean = hexIn.value.trim().replace(/^0x/i, "");
+      if (!/^[0-9a-fA-F]{1,8}$/.test(clean)) {
+        iLog.textContent = "Mã Hex 32-bit phải gồm 1 đến 8 ký tự 0–9, A–F (ví dụ C1560000).";
+        return;
+      }
+      renderIeeeFromBits(parseInt(clean, 16) >>> 0);
+    });
+    document.querySelectorAll("[data-ieee-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () { encodeDec(btn.getAttribute("data-ieee-preset")); });
+    });
+    encodeDec("-13.375");
   }
 
   /* ============ TERMINAL MÔ PHỎNG (Bài 5) ============ */
@@ -668,6 +1373,38 @@
       { q: "Khi bạn mở một chương trình, mã máy của nó được CPU thực thi trực tiếp từ đâu?", o: ["Từ ổ đĩa, CPU đọc thẳng file trên đĩa", "Từ RAM — hệ điều hành chép chương trình vào RAM trước, CPU thực thi từ đó", "Từ Internet", "Từ thanh ghi, toàn bộ chương trình nằm trong CPU"], a: 1, e: "Ổ đĩa chỉ là nơi lưu trữ khi tắt máy. Hệ điều hành chép mã máy vào RAM, cấp vùng nhớ riêng, rồi CPU mới bắt đầu vòng nạp–giải mã–thực thi từ RAM. Thanh ghi quá nhỏ để chứa cả chương trình." },
       { q: "Ngăn xếp (stack) hoạt động theo nguyên tắc nào, và mỗi lần gọi hàm nó chứa thêm gì?", o: ["FIFO — hàng đợi, ai vào trước ra trước", "LIFO — vào sau ra trước; mỗi lần gọi hàm đẩy lên một khung chứa biến cục bộ và địa chỉ quay về", "Ngẫu nhiên, hệ điều hành tự sắp xếp", "Chỉ chứa dữ liệu, không chứa địa chỉ nào"], a: 1, e: "Stack là LIFO như chồng đĩa. Khung hàm (stack frame) chứa biến cục bộ + địa chỉ quay về — và việc địa chỉ quay về nằm cạnh dữ liệu người dùng nhập vào chính là gốc rễ của lỗ hổng tràn bộ đệm trên stack." },
       { q: "Điểm khác nhau cốt lõi giữa heap và stack là gì?", o: ["Heap nằm trên ổ đĩa, stack nằm trong CPU", "Heap là vùng nhớ chương trình chủ động xin cấp phát (và phải tự trả) cho dữ liệu có kích thước/tuổi thọ không biết trước; stack tự động cấp/thu hồi theo lời gọi hàm", "Stack dành cho Windows, heap dành cho Linux", "Không khác gì nhau, chỉ là hai tên của cùng một vùng nhớ"], a: 1, e: "Stack: tự động, nhanh, theo khung hàm. Heap: cấp phát động thủ công (malloc/new), linh hoạt nhưng sinh lỗi rò rỉ bộ nhớ và use-after-free nếu quản lý sai." }
+    ],
+    kientruc1: [
+      { q: "Điểm khác biệt cốt lõi giữa máy tính (Computer) và máy tính bỏ túi (Calculator) là gì?", o: ["Computer có màn hình lớn hơn", "Computer xử lý dữ liệu theo dãy các lệnh được nhớ sẵn bên trong (chương trình), không cần nhập lại phép toán mỗi lần chạy", "Calculator chạy nhanh hơn vì không có hệ điều hành", "Computer chỉ dùng cho lập trình viên"], a: 1, e: "Computer hoạt động theo chương trình lưu sẵn trong bộ nhớ (nguyên lý Stored-Program). Calculator đòi hỏi người dùng nhập cả số liệu lẫn phép toán mỗi lần tính." },
+      { q: "Trong mô hình Client–Server, cách hiểu nào là đúng bản chất?", o: ["Server là chủ nhà, Client là khách đến chơi", "Client là máy khách hàng gửi yêu cầu, Server là máy phục vụ đáp ứng các yêu cầu dịch vụ trong mạng", "Client luôn mạnh hơn Server", "Chỉ có siêu máy tính mới làm được Server"], a: 1, e: "Server (máy chủ) bản chất là máy phục vụ các yêu cầu từ Client (khách hàng) trên mạng — ví dụ máy chủ của Google hay Microsoft Teams." },
+      { q: "Nhận định nào sau đây ĐÚNG về quan hệ giữa Kiến trúc tập lệnh (ISA) và Tổ chức máy tính?", o: ["Mỗi sản phẩm phần cứng bắt buộc phải có một ISA riêng hoàn toàn khác nhau", "Cùng một ISA có thể có nhiều tổ chức và phần cứng khác nhau, nhờ đó chạy chung được hệ điều hành và phần mềm", "ISA thay đổi nhanh hơn nhiều so với phần cứng", "Tổ chức máy tính chỉ nghiên cứu mạch điện tử ở mức transistor"], a: 1, e: "ISA là giao diện nhìn từ người lập trình mức hệ thống và tồn tại dài hơi; nhiều hãng/dòng chip có tổ chức phần cứng khác nhau nhưng dùng chung ISA (như x86 hay ARM) vẫn chạy chung phần mềm." },
+      { q: "Bộ nhớ lưu trữ dài hạn trong smartphone, SSD và thẻ nhớ thuộc loại bộ nhớ bán dẫn nào?", o: ["ROM (chỉ đọc)", "RAM (mất dữ liệu khi tắt nguồn)", "Flash Memory (đọc/ghi được và giữ dữ liệu khi mất điện)", "Thanh ghi CPU"], a: 2, e: "Bộ nhớ bán dẫn hiện đại gồm 3 loại: ROM, RAM và Flash Memory. Nhiều người hay gọi nhầm bộ nhớ smartphone là ROM nhưng thực chất là Flash Memory vì ghi xóa thoải mái." },
+      { q: "Hai máy tính A và B có CÙNG kiến trúc tập lệnh (ISA). Máy A có T₀ = 250 ps, CPI = 2,0; máy B có T₀ = 500 ps, CPI = 1,2. Máy nào nhanh hơn và nhanh hơn bao nhiêu lần?", o: ["Máy A nhanh hơn máy B 2,0 lần", "Máy A nhanh hơn máy B 1,2 lần", "Máy B nhanh hơn máy A 1,2 lần", "Hai máy nhanh bằng nhau"], a: 1, e: "Cùng ISA nên số lệnh IC bằng nhau. T_A = IC × 2,0 × 250 = 500·IC (ps); T_B = IC × 1,2 × 500 = 600·IC (ps). Tỉ số T_B / T_A = 600 / 500 = 1,2 → A nhanh hơn B 1,2 lần." },
+      { q: "Một CPU có xung nhịp f₀ = 2 GHz và CPI trung bình = 4. Tốc độ thực hiện lệnh (MIPS) của CPU này là bao nhiêu?", o: ["250 MIPS", "500 MIPS", "800 MIPS", "2000 MIPS"], a: 1, e: "f₀ = 2 GHz nghĩa là 1 giây có 2 tỷ xung nhịp. Mỗi lệnh cần 4 xung nhịp → 1 giây thực hiện được 2 tỷ / 4 = 500 triệu lệnh = 500 MIPS." }
+    ],
+    kientruc2: [
+      { q: "Trong CPU, thành phần duy nhất mà người lập trình có thể can thiệp trực tiếp là gì?", o: ["Đơn vị điều khiển (CU)", "Đơn vị số học logic (ALU)", "Tập thanh ghi (Register File)", "Mạch phát xung nhịp"], a: 2, e: "Người lập trình mức hợp ngữ/hệ thống thao tác trực tiếp bằng tên thanh ghi trong Tập thanh ghi (Register File), còn CU và ALU hoạt động tự động theo mã lệnh." },
+      { q: "Tại sao máy tính cần bộ nhớ đệm (Cache) đặt giữa CPU và RAM thay vì làm toàn bộ RAM có tốc độ ngang Cache?", o: ["Vì RAM không lưu được số nhị phân", "Để dung hòa giữa kỹ thuật (bù chênh lệch tốc độ ~1 ns của CPU vs ~100 ns của RAM) và kinh tế (giá thành hợp lý)", "Vì CPU không nối được với RAM", "Vì Cache có dung lượng lớn hơn RAM rất nhiều"], a: 1, e: "Nếu làm toàn bộ RAM bằng công nghệ tốc độ ngang Cache thì giá máy sẽ cực đắt. Cache dung lượng nhỏ, rất nhanh, đặt gần CPU giúp tăng tốc truy cập với chi phí hợp lý." },
+      { q: "Sau khi CPU nhận một lệnh dài 4 byte từ bộ nhớ chính vào thanh ghi IR, thanh ghi PC thay đổi thế nào (nếu không phải lệnh rẽ nhánh)?", o: ["Giữ nguyên giá trị cũ", "Tự động tăng giá trị thêm 4 để trỏ tới lệnh kế tiếp", "Giảm đi 4", "Tự động reset về 0"], a: 1, e: "PC luôn giữ địa chỉ của lệnh sắp nhận. Sau khi nhận lệnh dài 4 byte, PC tự động tăng thêm 4 để trỏ sang lệnh tuần tự tiếp theo." },
+      { q: "Bản chất của thao tác rẽ nhánh (hoặc vòng lặp) khi CPU thực hiện chương trình là gì?", o: ["Sắp xếp lại vị trí các lệnh trong RAM", "Nạp (ghi đè) vào thanh ghi PC địa chỉ đích của lệnh cần rẽ tới", "Xóa nội dung thanh ghi IR", "Tạm tắt bộ nhớ chính"], a: 1, e: "Các lệnh trong RAM giữ nguyên địa chỉ cố định. Rẽ nhánh chỉ đơn giản là ghi đè địa chỉ đích mới vào thanh ghi PC — PC trỏ đâu thì CPU nhận lệnh ở đó." },
+      { q: "Khi đang thực thi chương trình con xử lý Ngắt X mà có Ngắt Y (mức ưu tiên CAO hơn X) gửi tới trong chế độ xử lý ngắt ưu tiên, CPU làm gì?", o: ["Bỏ qua Ngắt Y hoàn toàn", "Chạy xong Ngắt X rồi mới chuyển sang Ngắt Y", "Tạm dừng Ngắt X (cất ngữ cảnh), chuyển sang xử lý xong Ngắt Y rồi mới quay lại hoàn thành Ngắt X", "Khởi động lại máy tính"], a: 2, e: "Đó là xử lý ngắt ưu tiên (lồng nhau): ngắt ưu tiên cao hơn được quyền chen ngang, xử lý xong mới quay về hoàn thành ngắt ưu tiên thấp hơn rồi về chương trình chính." },
+      { q: "Một máy tính có Bus địa chỉ rộng 32 bit (đánh địa chỉ theo byte). Không gian địa chỉ tối đa của bộ nhớ chính là bao nhiêu?", o: ["32 MB", "2 GB", "4 GB", "64 GB"], a: 2, e: "32 bit địa chỉ tạo ra 2³² địa chỉ khác nhau. Vì mỗi địa chỉ ứng với 1 byte: 2³² byte = 4 × 2³⁰ byte = 4 GB." }
+    ],
+    kientruc3: [
+      { q: "Hệ thập lục phân (Hex, cơ số 16) được sử dụng trong kiến trúc máy tính với mục đích chính là gì?", o: ["CPU tính toán trực tiếp bằng số Hex bên trong ALU", "Viết gọn cho con người đọc dãy bit nhị phân — mỗi chữ số Hex thay cho đúng 1 nhóm 4 bit", "Thay thế hoàn toàn hệ thập phân ngoài đời sống", "Giúp tăng dung lượng RAM lên 16 lần"], a: 1, e: "Bên trong máy tính chỉ dùng nhị phân 0/1. Hệ 16 chỉ giúp con người viết và đọc gọn dãy bit (4 bit = 1 ký tự Hex)." },
+      { q: "Trong bộ cộng bán phần 1-bit (Half Adder) cộng hai bit A và B, hai cổng logic tạo ra bit tổng (S) và bit nhớ (C_out) lần lượt là gì?", o: ["AND và OR", "XOR và AND", "OR và NOT", "NAND và NOR"], a: 1, e: "S = A ⊕ B (XOR: giống nhau → 0, khác nhau → 1) và C_out = A · B (AND: chỉ nhớ 1 khi 1 + 1)." },
+      { q: "Điểm khác biệt cốt lõi giữa Mạch tổ hợp (Combinational) và Mạch dãy (Sequential) là gì?", o: ["Mạch tổ hợp không có nhớ (đầu ra chỉ phụ thuộc đầu vào hiện tại); mạch dãy có nhớ (dùng Flip-Flop, phụ thuộc cả quá khứ và xung Clock)", "Mạch dãy chỉ dùng cổng AND", "Mạch tổ hợp chạy chậm hơn mạch dãy", "Không có sự khác biệt nào"], a: 0, e: "Mạch tổ hợp (MUX, Decoder, Adder) không có nhớ; mạch dãy (Flip-Flop, Thanh ghi) có khả năng nhớ trạng thái đồng bộ theo xung Clock." },
+      { q: "Dải biểu diễn của số nguyên có dấu 8-bit theo mã Bù 2 là gì?", o: ["−127 đến +127", "−128 đến +127", "−128 đến +128", "0 đến 255"], a: 1, e: "Công thức tổng quát n-bit có dấu: [−2^(n−1), 2^(n−1) − 1]. Với 8-bit là −128 đến +127 (chỉ có một số 0, có −128 nhưng không có +128)." },
+      { q: "Khi mở rộng số nguyên có dấu 8-bit −19 (1110 1101₂) lên 16-bit (Sign-Extend), ta thêm 8 bit nào vào bên trái?", o: ["8 bit 0 (0000 0000)", "8 bit 1 (1111 1111)", "1000 0000", "Không thể mở rộng số âm"], a: 1, e: "Sign-Extend nhân bản bit dấu bên trái nhất: số dương (bit dấu 0) thêm toàn 0, số âm (bit dấu 1) thêm toàn 1 để giữ nguyên giá trị −19." },
+      { q: "Khi cộng hai số nguyên có dấu 8-bit theo mã Bù 2, dấu hiệu nào khẳng định xảy ra tràn số (Overflow)?", o: ["Bit nhớ ra ngoài Carry Out = 1", "Cộng hai số khác dấu", "Cộng hai số cùng dấu nhưng kết quả có dấu ngược lại (dương + dương → âm, hoặc âm + âm → dương)", "Kết quả bằng 0"], a: 2, e: "Với số nguyên có dấu, ta bỏ qua Carry Out. Cộng 2 số khác dấu luôn đúng; chỉ tràn (Overflow) khi cộng 2 số cùng dấu mà kết quả bị đảo dấu." }
+    ],
+    kientruc4: [
+      { q: "Nhân hai số nguyên không dấu n-bit cần tối đa bao nhiêu bit để lưu tích mà chắc chắn không bao giờ bị tràn?", o: ["n bit", "n + 1 bit", "2n bit", "n² bit"], a: 2, e: "Giá trị lớn nhất của hai số n-bit là (2ⁿ − 1)² < 2²ⁿ − 1, nên tích nằm trong 2n bit (cặp thanh ghi A|Q) không bao giờ tràn." },
+      { q: "Trong thuật toán nhân số nguyên không dấu bằng dịch–cộng trên cặp thanh ghi C | A | Q, khi kết thúc n vòng lặp, tích nằm ở đâu?", o: ["Trong thanh ghi M", "Trong cặp thanh ghi A | Q", "Chỉ trong thanh ghi Q", "Trong thanh ghi C"], a: 1, e: "Sau n lần cộng (khi Q₀ = 1) và dịch phải liên hoàn C → A → Q, toàn bộ tích 2n bit nằm trong cặp thanh ghi A (n bit cao) và Q (n bit thấp)." },
+      { q: "Trong thuật toán chia số nguyên không dấu (dịch trái – trừ hồi phục), khi phép trừ A ← A − M cho kết quả A < 0, bộ chia làm gì?", o: ["Đặt bit thương Q₀ = 1 và giữ nguyên A", "Đặt bit thương Q₀ = 0 và cộng hồi phục A ← A + M", "Dừng phép chia ngay lập tức", "Đổi dấu thanh ghi M"], a: 1, e: "Khi A − M < 0 nghĩa là chưa chia được: bit thương Q₀ = 0 và phải cộng hồi phục A ← A + M để trả lại giá trị A trước khi trừ." },
+      { q: "Trong chuẩn IEEE 754 32-bit (kiểu float), 32 bit được chia cho 3 trường Dấu (S), Mũ dịch (e) và Phần lẻ định trị (m) lần lượt là?", o: ["1 – 7 – 24 bit", "1 – 8 – 23 bit", "1 – 11 – 20 bit", "2 – 8 – 22 bit"], a: 1, e: "IEEE 754 32-bit (Single / float) gồm: 1 bit dấu S, 8 bit mũ dịch e (bias 127) và 23 bit phần lẻ định trị m (chữ số 1, đứng trước là ngầm định)." },
+      { q: "Trong chuẩn IEEE 754 32-bit, tổ hợp e = 11111111₂ (255) và m ≠ 0 biểu diễn giá trị đặc biệt nào?", o: ["Số ±0", "Vô cực (±∞)", "NaN (Not a Number — không phải là số)", "Số 1,0"], a: 2, e: "e = 255, m = 0 là ±∞; e = 255, m ≠ 0 là NaN (kết quả vô nghĩa như căn bậc hai của số âm); còn e = 0, m = 0 là ±0." },
+      { q: "Trong các phép toán với số dấu phẩy động, tại sao phép Cộng/Trừ lại phức tạp hơn phép Nhân/Chia?", o: ["Vì phải đổi sang hệ thập phân trước", "Vì Cộng/Trừ bắt buộc phải quy đồng về cùng một số mũ (dịch dấu phẩy phần định trị) trước khi cộng/trừ định trị", "Vì Nhân/Chia không cần chuẩn hóa kết quả", "Vì máy tính không có bộ cộng"], a: 1, e: "Nhân/Chia chỉ cần nhân/chia trực tiếp 2 phần định trị và cộng/trừ 2 số mũ. Còn Cộng/Trừ phải đưa 2 số về chung số mũ lớn hơn rồi mới cộng/trừ được." }
     ],
     hedieuhanh: [
       { q: "Kernel của hệ điều hành đặc biệt ở điểm nào?", o: ["Là chương trình chiếm nhiều dung lượng nhất", "Là phần duy nhất chạy ở mức quyền cao nhất, nói chuyện trực tiếp với phần cứng; mọi chương trình khác phải xin phép nó qua lời gọi hệ thống", "Là giao diện đồ hoạ của hệ điều hành", "Chỉ tồn tại trên Linux, Windows không có kernel"], a: 1, e: "Kernel toàn quyền và là “cửa ngõ” duy nhất tới phần cứng. Mọi chương trình thường bị giới hạn ở chế độ người dùng — vượt qua ranh giới đó chính là leo thang đặc quyền." },

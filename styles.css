@@ -2095,3 +2095,39 @@ footer {
     grid-column: 1;
   }
 }
+
+/* ================= Animated SVG diagrams (Bài 2.2) ================= */
+svg .anim-dot {
+  fill: var(--color-accent-strong);
+  stroke: var(--color-paper);
+  stroke-width: 2;
+  transition: opacity 0.2s ease;
+}
+
+svg .svg-hl {
+  stroke: var(--color-accent-strong) !important;
+  stroke-width: 2.5 !important;
+}
+
+svg .flow-dash {
+  stroke-dasharray: 7 5;
+  animation: svgFlow 1.1s linear infinite;
+}
+
+svg .flow-dash-slow {
+  stroke-dasharray: 8 6;
+  animation: svgFlow 2.6s linear infinite;
+}
+
+@keyframes svgFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg .flow-dash,
+  svg .flow-dash-slow {
+    animation: none;
+  }
+}
