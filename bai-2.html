@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="Từ bức tranh lớn tới CPU, thanh ghi, RAM, ổ đĩa, stack/heap và mô phỏng stack tương tác." />
+    <meta name="description" content="Chuyên khảo Kiến trúc Máy tính & Vi kiến trúc cho Kỹ sư An toàn Hệ thống. Giảng dạy từ góc nhìn Tiến sĩ Kỹ thuật máy tính & Khoa học máy tính: ISA, von Neumann, CPU Datapath, Memory Hierarchy, Stack Frame ABI và cơ chế tràn bộ đệm." />
     <link rel="icon" href="data:," />
-    <title>Bài 02: Kiến trúc máy tính — Học Hacker Mũ Trắng</title>
+    <title>Bài 02: Kiến trúc Máy tính & Nền tảng Vi kiến trúc — Học Hacker Mũ Trắng</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -41,17 +41,17 @@
           </div>
           <p class="nav-title">Mục lục Phần 1</p>
           <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
-          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý &amp; đạo đức<span class="tick">✓</span></a>
           <a href="./bai-2.html" class="active" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
           <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
           <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
-          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux &amp; Terminal<span class="tick">✓</span></a>
           <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
           <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
           <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
           <div class="nav-card">
-            <b>Cách học hiệu quả</b>
-            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+            <b>Khuyến nghị học thuật</b>
+            Mọi kỹ thuật khai thác nhị phân (Binary Exploitation) đều là sự lợi dụng có chủ đích các đặc tính vi kiến trúc phần cứng. Đọc kỹ từng cơ chế thanh ghi và ngăn xếp trước khi sang phần Hệ điều hành.
           </div>
         </nav>
       </aside>
@@ -64,472 +64,379 @@
           <span aria-hidden="true">/</span>
           <span>Bài 02: Kiến trúc máy tính</span>
         </div>
+
         <section class="module" id="bai-2">
           <div class="mod-head">
             <div>
-              <h2>Kiến trúc máy tính: máy tính gồm những gì, và chương trình chạy trên máy như thế nào?</h2>
-              <p class="mod-sub">Trước khi mở hộp máy ra xem từng linh kiện, bài này bắt đầu từ bức tranh lớn: máy tính là gì, nó gồm những lớp nào, chương trình đi từ dòng chữ bạn viết tới dãy 0/1 mà CPU chạy ra sao, máy tính đã thay đổi thế nào để thành chiếc máy hôm nay, và làm sao biết một máy nhanh hay chậm. Có bản đồ đó rồi, phần sau mới đi vào cấu tạo chi tiết: phần cứng, phần mềm, thiết bị vào/ra: rồi từng linh kiện (CPU, RAM, ổ đĩa…) và cuối cùng là stack và heap. Học kiến trúc trước Hệ điều hành là có lý do: muốn hiểu tiến trình, bộ nhớ ảo hay tràn bộ đệm thì phải có bức tranh này trước. Ta chỉ học ở mức “chương trình chạy ra sao”: không cần thiết kế phần cứng.</p>
+              <h2>Bài 2: Kiến trúc Máy tính &amp; Nền tảng Vi kiến trúc cho Kỹ sư An toàn Hệ thống</h2>
+              <p class="mod-sub">Chuyên khảo dưới góc nhìn Tiến sĩ Kỹ thuật máy tính &amp; Khoa học máy tính: từ mô hình trừu tượng Universal Turing Machine, kiến trúc tập lệnh ISA, cấu trúc Datapath CPU đến cội nguồn vật lý của các lỗ hổng an toàn bộ nhớ kinh điển.</p>
             </div>
           </div>
 
+          <!-- CARD 1: TỔNG QUAN HỆ THỐNG VÀ ISA -->
           <div class="card">
-            <h3>Trước khi mở hộp máy: bức tranh lớn về máy tính</h3>
-            <p>Đừng vội nhìn vào CPU hay RAM. Chưa có bức tranh lớn, từng linh kiện sẽ chỉ là một danh sách rời rạc, học trước quên sau. Phần này dựng bản đồ trước, theo đúng thứ tự ta sẽ dùng suốt bài: <strong>nhìn toàn cảnh trước → hiểu các lớp và các góc nhìn → hiểu nguyên tắc chương trình được lưu trong bộ nhớ → rồi mới đi vào từng bộ phận, lịch sử và cách đo sức mạnh của máy</strong>. Đi hết phần này, bạn quay lại mở hộp máy sẽ thấy mọi thứ khớp vào đúng chỗ của nó.</p>
-
-            <h4>Bước 1: Nhìn toàn cảnh: máy tính là gì?</h4>
-            <p>Bắt đầu từ câu hỏi đơn giản nhất: <strong class="k">máy tính là gì?</strong> Máy tính là một <strong>thiết bị điện tử</strong> làm được ba việc nối tiếp nhau: <strong>nhận dữ liệu vào → xử lý dữ liệu theo một dãy lệnh đã viết sẵn → đưa thông tin ra</strong>. Dãy lệnh đó gọi là <strong>chương trình (program)</strong>.</p>
-            <p>Điểm phân biệt máy tính với một chiếc máy tính bỏ túi nằm ở chính chữ “chương trình”: máy tính bỏ túi chỉ làm vài phép tính cố định, còn máy tính chạy được <em>bất kỳ chương trình nào</em> con người viết ra: soạn thảo, chơi game, lướt web, hay chạy một công cụ bảo mật. Đổi chương trình là đổi việc nó làm, không cần chế tạo lại máy.</p>
-            <p>Nếu vẽ cả chiếc máy ở mức đơn giản nhất, ta chỉ cần 5 khối:</p>
-            <ul>
-              <li><strong>CPU</strong>: nơi xử lý, thực thi các lệnh của chương trình.</li>
-              <li><strong>Bộ nhớ chính (RAM)</strong>: nơi chứa chương trình và dữ liệu <em>đang</em> chạy; mất điện là mất hết.</li>
-              <li><strong>Thiết bị vào / ra</strong>: nơi dữ liệu đi vào (bàn phím, chuột…) và kết quả đi ra (màn hình, loa…).</li>
-              <li><strong>Thiết bị lưu trữ (ổ đĩa)</strong>: nơi cất chương trình lâu dài; khi cần chạy, chương trình được nạp từ ổ đĩa vào RAM rồi CPU mới thực thi.</li>
-              <li><strong>Thiết bị truyền thông</strong>: card mạng, Wi-Fi… để máy nói chuyện với máy khác.</li>
-            </ul>
-            <p>Giữ hình ảnh 5 khối này trong đầu: toàn bộ Bài 2 chỉ là phóng to từng khối ra để xem bên trong có gì.</p>
-
-            <h4>Bước 2: Máy tính không chỉ có một loại: 5 loại bạn gặp trong đời sống</h4>
-            <p>Khi nói “máy tính”, đừng chỉ nghĩ tới laptop. Cùng một nguyên lý nhận: xử lý: xuất, nhưng máy tính xuất hiện dưới 5 hình dạng rất khác nhau:</p>
-            <div class="table-scroll">
-            <table>
-              <tr><th>Loại máy tính</th><th>Ví dụ quen thuộc</th><th>Đặc điểm chính</th></tr>
-              <tr><td><strong>Máy tính đa dụng</strong></td><td>PC, laptop</td><td>Chạy nhiều loại chương trình khác nhau, người dùng trực tiếp điều khiển</td></tr>
-              <tr><td><strong>Thiết bị di động</strong></td><td>Điện thoại, máy tính bảng</td><td>Nhỏ gọn, pin, cảm ứng, luôn mang theo người</td></tr>
-              <tr><td><strong>Máy tính nhúng &amp; IoT</strong></td><td>Trong tivi, tủ lạnh, điều hòa, ô tô</td><td>Ẩn bên trong thiết bị khác, chỉ làm một việc chuyên biệt; một chiếc ô tô có thể chứa vài chục tới vài trăm máy tính nhúng</td></tr>
-              <tr><td><strong>Máy chủ (server)</strong></td><td>Máy chủ web, máy chủ game, máy chủ công ty</td><td>Chạy theo mô hình khách: phục vụ: nhiều máy khách gửi yêu cầu, máy chủ trả lời; ưu tiên hiệu năng và độ tin cậy</td></tr>
-              <tr><td><strong>Máy tính lớn &amp; siêu máy tính</strong></td><td>Hệ thống ở ngân hàng, trung tâm dự báo thời tiết, viện nghiên cứu</td><td>Sức tính toán cực lớn, dùng cho chứng khoán, phân tích dữ liệu khổng lồ, dự báo thời tiết, nghiên cứu vắc-xin</td></tr>
-            </table>
-            </div>
-            <p class="muted small">Vì sao hacker cần biết điều này? Vì mục tiêu bạn bảo vệ (hoặc được phép kiểm thử) có thể là bất kỳ loại nào trong 5 loại trên: từ một chiếc camera IoT nhúng trong nhà, tới một máy chủ của doanh nghiệp.</p>
-
-            <h4>Bước 3: Cùng một chiếc máy, có 3 góc nhìn khác nhau</h4>
-            <p>Đây là ý quan trọng nhất của cả bài, và cũng là lý do ta gọi phần này là “kiến trúc” máy tính. Nhìn vào cùng một chiếc máy, có <strong>ba góc nhìn</strong> hoàn toàn khác nhau: đừng lẫn chúng với nhau:</p>
-            <div class="table-scroll">
-            <table>
-              <tr><th>Góc nhìn</th><th>Nhìn máy tính như thế nào?</th><th>Ai quan tâm nhất?</th></tr>
-              <tr><td><strong>1. Kiến trúc tập lệnh: ISA</strong><br /><span class="muted small">Instruction Set Architecture</span></td><td>Nhìn máy theo góc của người lập trình hệ thống: máy hiểu những lệnh nào, có những thanh ghi nào, lệnh được mã hóa ra sao. Đây là <strong>phần cốt lõi nhất</strong> của kiến trúc máy tính.</td><td>Lập trình viên hệ thống, người viết compiler, dân dịch ngược &amp; bảo mật</td></tr>
-              <tr><td><strong>2. Tổ chức máy tính: vi kiến trúc</strong></td><td>Nhìn máy ở mức các khối chức năng: CPU gồm những khối nào, các khối nối với nhau ra sao, đi từ tổng thể phân rã xuống khối nhỏ hơn.</td><td>Kỹ sư thiết kế máy tính</td></tr>
-              <tr><td><strong>3. Phần cứng</strong></td><td>Nhìn máy ở mức chi tiết vật lý và điện tử: mạch, tín hiệu, linh kiện điện tử.</td><td>Ngành điện tử: viễn thông</td></tr>
-            </table>
-            </div>
-            <p>Hiểu ISA thì sẽ hiểu một hệ quả rất thực tế: <strong>cùng một kiến trúc tập lệnh có thể có nhiều phần cứng khác nhau mà vẫn chạy chung một phần mềm</strong>. Ví dụ, rất nhiều điện thoại Android khác hãng, khác chip, nhưng cùng kiến trúc ARM nên cài chung được một ứng dụng. Ngược lại, chương trình biên dịch cho x86 sẽ không chạy thẳng trên ARM nếu không có lớp dịch/chuyển đổi.</p>
+            <h3>I. Mô hình Hệ thống Máy tính &amp; Kiến trúc Tập lệnh (ISA)</h3>
+            <p>Trong khoa học máy tính lý thuyết, một máy tính hiện đại chính là sự hiện thực hóa vật lý của <strong>Máy Turing Vạn năng (Universal Turing Machine)</strong>: một cỗ máy trạng thái hữu hạn có khả năng đọc, ghi và biến đổi dữ liệu trên một dải băng lưu trữ theo một tập chỉ dẫn hình thức. Ở tầng kỹ thuật phần cứng, cỗ máy này vận hành thông qua chu trình liên tục: <strong>Thu nhận tín hiệu đầu vào (Input) → Xử lý &amp; Lưu trữ trạng thái (Processing &amp; Storage) → Xuất tín hiệu đầu ra (Output)</strong>.</p>
 
             <figure class="lesson-fig">
-              <svg viewBox="0 0 800 268" role="img" aria-label="Mô hình phân lớp của máy tính: trên cùng là phần mềm ứng dụng, ở giữa là phần mềm hệ thống với hệ điều hành là quan trọng nhất, dưới cùng là phần cứng">
+              <svg viewBox="0 0 800 268" role="img" aria-label="Mô hình phân lớp trừu tượng của hệ thống máy tính">
                 <rect class="f-box-out" x="90" y="18" width="620" height="62" rx="12"></rect>
-                <text class="f-title" x="400" y="44" text-anchor="middle">PHẦN MỀM ỨNG DỤNG</text>
-                <text class="f-small" x="400" y="64" text-anchor="middle">Trình duyệt, Game, Soạn thảo, Công cụ bảo mật: viết bằng ngôn ngữ bậc cao</text>
+                <text class="f-title" x="400" y="44" text-anchor="middle">TẦNG ỨNG DỤNG (APPLICATION SOFTWARE)</text>
+                <text class="f-small" x="400" y="64" text-anchor="middle">Trình duyệt, Trình quản lý CSDL, Công cụ phân tích mã độc — Biên dịch từ C/C++, Rust, Go, Python</text>
                 <rect class="f-box-core" x="90" y="100" width="620" height="72" rx="12"></rect>
-                <text class="f-title" x="400" y="126" text-anchor="middle">PHẦN MỀM HỆ THỐNG: HỆ ĐIỀU HÀNH LÀ QUAN TRỌNG NHẤT</text>
-                <text class="f-small" x="400" y="148" text-anchor="middle">Lập lịch, Chia sẻ tài nguyên, Quản lý bộ nhớ &amp; lưu trữ, Điều khiển vào/ra</text>
+                <text class="f-title" x="400" y="126" text-anchor="middle">TẦNG HỆ THỐNG &amp; HỆ ĐIỀU HÀNH (SYSTEM SOFTWARE &amp; OS KERNEL)</text>
+                <text class="f-small" x="400" y="148" text-anchor="middle">Bộ lập lịch CPU, Quản lý Bộ nhớ ảo (Paging/MMU), Trình điều khiển thiết bị (Drivers), Lời gọi hệ thống (Syscalls)</text>
                 <rect class="f-box-in" x="90" y="192" width="620" height="58" rx="12"></rect>
-                <text class="f-title" x="400" y="218" text-anchor="middle">PHẦN CỨNG</text>
-                <text class="f-small" x="400" y="238" text-anchor="middle">CPU, Bộ nhớ, Thiết bị vào/ra: phần bạn chạm tay vào được</text>
+                <text class="f-title" x="400" y="218" text-anchor="middle">TẦNG PHẦN CỨNG &amp; VI KIẾN TRÚC (HARDWARE &amp; MICROARCHITECTURE)</text>
+                <text class="f-small" x="400" y="238" text-anchor="middle">Khối vi xử lý (CPU Datapath/ALU/Registers), Bộ nhớ chính (DRAM), Bus hệ thống, Thiết bị I/O</text>
               </svg>
-              <figcaption><b>Hình 0: Mô hình phân lớp của một hệ thống máy tính.</b> Dưới cùng là phần cứng, ở giữa là phần mềm hệ thống (trọng tâm là hệ điều hành: chủ đề của Bài 3), trên cùng là phần mềm ứng dụng. Khi học, hãy luôn tự hỏi: điều mình đang đọc nằm ở lớp nào?</figcaption>
+              <figcaption><b>Hình 2.1: Các tầng trừu tượng (Abstraction Layers) của hệ thống máy tính.</b> Mỗi tầng che giấu sự phức tạp của tầng bên dưới. Lỗ hổng an ninh thường xuất hiện khi giả định an toàn của tầng trên bị phá vỡ bởi bản chất vật lý của tầng dưới.</figcaption>
             </figure>
 
-            <h4>Bước 4: Ý tưởng nền tảng làm nên mọi máy tính hiện đại: chương trình được lưu trong bộ nhớ (stored program)</h4>
-            <p>Năm 1945, <strong class="k">Von Neumann</strong> đưa ra một ý tưởng nghe đơn giản nhưng thay đổi tất cả, gọi là <strong>stored program</strong>: <em>không chỉ dữ liệu, mà cả các lệnh của chương trình cũng được mã hóa thành số nhị phân (0 và 1) rồi cất chung trong bộ nhớ</em>.</p>
-            <p>Nhờ ý tưởng này, máy tính không cần cắm lại dây hay bật lại công tắc mỗi khi đổi việc như những máy đầu tiên: chỉ cần nạp một chương trình khác vào bộ nhớ là máy làm một việc khác. Và cũng chính vì lệnh và dữ liệu cùng nằm trong bộ nhớ dưới dạng số, CPU cứ được trỏ tới địa chỉ nào là thực thi nội dung ở đó như lệnh. Đây chính là gốc rễ sâu xa của nhiều kỹ thuật khai thác bộ nhớ mà bạn sẽ học ở các phần sau.</p>
+            <h4>1. Phân loại Phần cứng theo Chiều luân chuyển Dữ liệu</h4>
+            <p>Toàn bộ thiết bị vật lý trong một hệ thống tính toán được phân định chính xác dựa trên hướng di chuyển của dòng dữ liệu đối với khối xử lý trung tâm:</p>
+            <ul>
+              <li><strong>Thiết bị Đầu vào (Input Units):</strong> Chuyển đổi các đại lượng vật lý hoặc tương tác của con người thành chuỗi tín hiệu số nhị phân đưa vào CPU (Bàn phím, Chuột, Microphone, Cảm biến sinh trắc học, ADC).</li>
+              <li><strong>Thiết bị Đầu ra (Output Units):</strong> Tiếp nhận dữ liệu số đã xử lý từ hệ thống và chuyển đổi thành dạng tín hiệu con người hoặc ngoại vi cảm nhận được (Màn hình hiển thị, Loa, Máy in, Bộ truyền động cơ khí DAC).</li>
+              <li><strong>Thiết bị I/O Kết hợp (Transceivers / Bidirectional Devices):</strong> Đảm nhiệm đồng thời cả hai chiều truyền nhận. Tiêu biểu nhất trong an ninh mạng là <strong>Card giao tiếp mạng (NIC - Network Interface Controller)</strong>: giải mã khung Ethernet từ cáp quang/đồng thành dữ liệu bộ nhớ, và ngược lại. Thiết bị màn hình cảm ứng di động cũng là một giao diện tích hợp: lớp số hóa điện dung (Digitizer - Input) nằm đè trực tiếp lên tấm nền hiển thị (OLED/LCD - Output).</li>
+            </ul>
 
-            <h4>Bước 5: Một chương trình đi từ chữ con người viết tới số 0/1 máy hiểu như thế nào?</h4>
-            <p>Con người không viết trực tiếp bằng 0 và 1. Chương trình phải đi qua nhiều mức, từ dễ hiểu với người tới dễ hiểu với máy:</p>
+            <h4>2. Kiến trúc Tập lệnh (ISA - Instruction Set Architecture): Khế ước Tối thượng</h4>
+            <p>Trong kỹ thuật máy tính, <strong class="k">ISA</strong> là giao diện trừu tượng nằm giữa phần mềm và phần cứng. ISA quy định:</p>
+            <ol>
+              <li>Mô hình không gian địa chỉ bộ nhớ (Address Space).</li>
+              <li>Tập thanh ghi khả dụng (Architectural Registers).</li>
+              <li>Định dạng mã hóa lệnh (Opcode, Addressing Modes).</li>
+              <li>Mô hình bẫy lỗi và ngắt hệ thống (Exceptions &amp; Interrupt Handling).</li>
+            </ol>
+            <p>Hiện nay hai họ ISA thống trị thế giới là <strong>x86-64 (CISC - Complex Instruction Set Computer)</strong> với độ dài lệnh biến đổi (1 đến 15 byte), và <strong>ARM64 / AArch64 (RISC - Reduced Instruction Set Computer)</strong> với độ dài lệnh cố định (4 byte), tải/lưu bộ nhớ nghiêm ngặt qua kiến trúc Load/Store.</p>
+
             <figure class="lesson-fig">
-              <svg viewBox="0 0 800 150" role="img" aria-label="Hành trình của mã chương trình: ngôn ngữ bậc cao như C được compiler dịch ra hợp ngữ, assembler dịch ra mã máy toàn 0 và 1, CPU chỉ thực thi mã máy">
+              <svg viewBox="0 0 800 150" role="img" aria-label="Chuỗi chuyển dịch từ Ngôn ngữ Cấp cao sang Vi mã máy">
                 <defs>
                   <marker id="arr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-strong)"></path></marker>
                 </defs>
                 <rect class="f-box-plain" x="10" y="28" width="168" height="78" rx="12"></rect>
-                <text class="f-title" x="94" y="58" text-anchor="middle">NGÔN NGỮ BẬC CAO</text>
-                <text class="f-small" x="94" y="80" text-anchor="middle">Ví dụ: C, Python…</text>
-                <text class="f-small" x="94" y="96" text-anchor="middle">gần với con người</text>
+                <text class="f-title" x="94" y="58" text-anchor="middle">NGÔN NGỮ CẤP CAO</text>
+                <text class="f-small" x="94" y="80" text-anchor="middle">C / C++ / Rust</text>
+                <text class="f-small" x="94" y="96" text-anchor="middle">Ngữ nghĩa hướng thuật toán</text>
                 <rect class="f-box-core" x="222" y="28" width="168" height="78" rx="12"></rect>
-                <text class="f-title" x="306" y="58" text-anchor="middle">HỢP NGỮ</text>
-                <text class="f-small" x="306" y="80" text-anchor="middle">Assembly: dạng chữ</text>
-                <text class="f-small" x="306" y="96" text-anchor="middle">ví dụ: hợp ngữ MIPS</text>
+                <text class="f-title" x="306" y="58" text-anchor="middle">HỢP NGỮ (ASSEMBLY)</text>
+                <text class="f-small" x="306" y="80" text-anchor="middle">Mã gợi nhớ (Mnemonics)</text>
+                <text class="f-small" x="306" y="96" text-anchor="middle">x86_64, ARM64</text>
                 <rect class="f-box-in" x="434" y="28" width="168" height="78" rx="12"></rect>
-                <text class="f-title" x="518" y="58" text-anchor="middle">MÃ MÁY</text>
-                <text class="f-small" x="518" y="80" text-anchor="middle">Toàn số 0 và 1</text>
-                <text class="f-small" x="518" y="96" text-anchor="middle">CPU hiểu trực tiếp</text>
+                <text class="f-title" x="518" y="58" text-anchor="middle">MÃ MÁY (MACHINE CODE)</text>
+                <text class="f-small" x="518" y="80" text-anchor="middle">Dãy bit nhị phân (Opcode)</text>
+                <text class="f-small" x="518" y="96" text-anchor="middle">Tệp nhị phân ELF / PE</text>
                 <rect class="f-box-out" x="646" y="28" width="144" height="78" rx="12"></rect>
-                <text class="f-title" x="718" y="58" text-anchor="middle">CPU</text>
-                <text class="f-small" x="718" y="80" text-anchor="middle">Thực thi</text>
-                <text class="f-small" x="718" y="96" text-anchor="middle">từng lệnh một</text>
+                <text class="f-title" x="718" y="58" text-anchor="middle">CPU SILICON</text>
+                <text class="f-small" x="718" y="80" text-anchor="middle">Datapath / ALU</text>
+                <text class="f-small" x="718" y="96" text-anchor="middle">Kích hoạt mạch logic</text>
                 <line class="f-arrow" x1="181" y1="67" x2="216" y2="67" marker-end="url(#arr0)"></line>
                 <line class="f-arrow" x1="393" y1="67" x2="428" y2="67" marker-end="url(#arr0)"></line>
                 <line class="f-arrow" x1="605" y1="67" x2="640" y2="67" marker-end="url(#arr0)"></line>
-                <text class="f-small" x="198" y="122" text-anchor="middle">compiler dịch</text>
-                <text class="f-small" x="410" y="122" text-anchor="middle">assembler dịch</text>
-                <text class="f-small" x="622" y="122" text-anchor="middle">nạp &amp; chạy</text>
+                <text class="f-small" x="198" y="122" text-anchor="middle">Compiler (gcc/clang)</text>
+                <text class="f-small" x="410" y="122" text-anchor="middle">Assembler (as/nasm)</text>
+                <text class="f-small" x="622" y="122" text-anchor="middle">OS Loader (execve)</text>
               </svg>
-              <figcaption><b>Hình 0b: Các mức của mã chương trình.</b> Compiler dịch ngôn ngữ bậc cao ra hợp ngữ, assembler dịch hợp ngữ ra mã máy. Mỗi kiến trúc chỉ hiểu tập lệnh của chính nó: CPU MIPS chỉ hiểu lệnh MIPS, CPU x86 chỉ hiểu lệnh x86. Khi đã quen với tập lệnh, bạn có thể đi cả hai chiều: từ mã C ra hợp ngữ, từ hợp ngữ ra mã máy: và dịch ngược mã máy lên. <strong>Dịch ngược mã máy chính là kỹ năng nền của an ninh mạng và phân tích mã độc.</strong></figcaption>
+              <figcaption><b>Hình 2.2: Quy trình chuyển hóa từ mã nguồn cấp cao thành thực thi phần cứng.</b> Compiler tối ưu hóa và biên dịch mã nguồn; Assembler ánh xạ 1-1 từng lệnh hợp ngữ sang các byte opcode mã máy. Khi khai thác bảo mật, Reverse Engineer đảo ngược mũi tên từ Mã máy lên Hợp ngữ.</figcaption>
             </figure>
 
-            <h4>Bước 6: Thu hẹp lại: cấu trúc tổng thể bên trong một chiếc máy</h4>
-            <p>Giờ mới đi từ toàn cảnh vào bên trong. Cấu trúc tổng thể của máy tính gồm 4 phần: <strong>CPU, bộ nhớ chính, hệ thống vào/ra, và liên kết hệ thống</strong> nối chúng lại với nhau (trước đây là các đường bus dùng chung, nay phần lớn là kết nối điểm: điểm giữa từng cặp thiết bị). Mỗi phần lại phân rã tiếp:</p>
-            <ul>
-              <li><strong>CPU</strong> gồm: đơn vị điều khiển (ra lệnh, điều phối), đơn vị số học: logic ALU (làm các phép tính và phép logic), và tập thanh ghi (nơi giữ tạm các số đang tính).</li>
-              <li><strong>Bộ nhớ</strong> gồm: bộ nhớ chính (RAM), bộ nhớ đệm cache (lớp đệm rất nhanh giữa CPU và RAM), và bộ nhớ ngoài (ổ đĩa).</li>
-              <li><strong>Vào/ra và liên kết hệ thống</strong> là phần nối CPU, bộ nhớ với thế giới bên ngoài.</li>
-            </ul>
-            <p>Đừng học thuộc lòng danh sách này ngay. Ở các phần tiếp theo của Bài 2, bạn sẽ mở từng phần ra theo đúng thứ tự: bo mạch chủ → CPU → thanh ghi → RAM → ổ đĩa → stack và heap. Phần mở đầu này chỉ giúp bạn biết <em>mình đang ở đâu trên bản đồ</em> trước khi đi vào chi tiết.</p>
-
-            <h4>Bước 7: Máy tính đã tiến hóa như thế nào để thành chiếc máy hôm nay?</h4>
-            <p>Hiểu lịch sử ngắn gọn sẽ giúp bạn thấy vì sao máy ngày nay trông như vậy. Nhìn lại chặng đường đó qua các mốc chính:</p>
-            <div class="table-scroll">
-            <table>
-              <tr><th>Giai đoạn</th><th>Điều gì thay đổi?</th><th>Ý nghĩa</th></tr>
-              <tr><td><strong>1946: ENIAC</strong></td><td>Máy tính điện tử đầu tiên, dùng đèn điện tử chân không; lập trình bằng cách cắm lại dây và bật công tắc; chỉ đạt khoảng 5.000 phép cộng/giây</td><td>Chứng minh máy tính điện tử làm được việc, nhưng đổi chương trình rất vất vả</td></tr>
-              <tr><td><strong>Sau 1945: Máy IAS của Von Neumann</strong></td><td>Áp dụng ý tưởng stored program, xử lý theo số nhị phân</td><td>Trở thành mô hình cơ bản cho mọi máy tính sau này</td></tr>
-              <tr><td><strong>Cuối thập niên 1950: Transistor</strong></td><td>Transistor thay đèn điện tử chân không</td><td>Máy nhỏ hơn, bền hơn, ít tốn điện hơn</td></tr>
-              <tr><td><strong>Thập niên 1960: Mạch tích hợp IC</strong></td><td>Nhiều linh kiện được tích hợp lên một chip</td><td>Mở đường cho máy tính nhỏ gọn dần</td></tr>
-              <tr><td><strong>Thập niên 1970: VLSI</strong></td><td>Mật độ tích hợp rất lớn</td><td>Mở ra kỷ nguyên máy tính cá nhân (PC)</td></tr>
-              <tr><td><strong>Từ thập niên 1990: ULSI</strong></td><td>Hàng triệu tới hàng tỷ phần tử trên một chip</td><td>Nền của máy tính và điện thoại hiện đại</td></tr>
-            </table>
-            </div>
-            <p>Bốn loại vi mạch số điển hình bạn sẽ nghe nhắc lại nhiều lần: <strong>bộ vi xử lý</strong> (con chip quan trọng nhất: chính là CPU), <strong>chipset</strong> (nối ghép các thành phần trên bo mạch), <strong>bộ nhớ bán dẫn</strong> (RAM, ROM, flash: flash chính là công nghệ làm nên ổ SSD), và <strong>SoC</strong> (System on Chip: tích hợp gần như cả một máy tính lên một chip duy nhất, dùng trong điện thoại và thiết bị nhúng).</p>
-            <p>Dòng phát triển của bộ vi xử lý cũng đi theo một đường rõ ràng: Intel 4004 năm 1971 là chip 4 bit, rồi lên 8 bit, 16 bit, máy PC IBM năm 1981, 32 bit năm 1985, 64 bit năm 2001, và từ 2006 chuyển sang <strong>đa lõi</strong>. Vì sao dừng ở 64 bit? Vì 64 bit đã mã hóa được 2<sup>64</sup> giá trị: một con số thừa thãi cho nhu cầu địa chỉ và dữ liệu: nên ngành chuyển hướng sang <em>tăng số lõi</em> để máy làm được nhiều việc cùng lúc, thay vì tăng tiếp độ dài bit.</p>
-
-            <h4>Bước 8: Cuối cùng: làm sao biết một chiếc máy nhanh hay chậm?</h4>
-            <p>Cuối cùng, ta cần một cách trả lời câu hỏi rất thực tế: <strong>hiệu năng (performance) là gì, đo bằng gì?</strong> Định nghĩa gốc rất đơn giản:</p>
             <div class="callout info">
-              <span class="ct">Hiệu năng = 1 / Thời gian thực hiện chương trình</span>
-              <p>Cùng một chương trình, máy nào chạy xong sớm hơn thì máy đó có hiệu năng cao hơn. Muốn so hai máy một cách công bằng, phải chạy <strong>cùng một chương trình</strong> trên cả hai.</p>
-            </div>
-            <p>Thời gian CPU chạy một chương trình được tách thành một công thức cốt lõi: công thức quan trọng nhất của phần này:</p>
-            <pre>Thời gian CPU  =  IC  ×  CPI  ×  T<sub>ck</sub>
-
-IC   = số lệnh của chương trình (Instruction Count)
-CPI  = số chu kỳ xung nhịp trung bình cho một lệnh (Cycles Per Instruction)
-Tck  = độ dài một chu kỳ xung nhịp = 1 / tốc độ xung nhịp</pre>
-            <p>Ví dụ: tốc độ xung nhịp 4 GHz nghĩa là 4 tỉ xung mỗi giây, nên mỗi chu kỳ dài 1 / 4 tỉ = <strong>0,25 nano giây</strong>. Ba thừa số trong công thức thuộc về ba phía khác nhau: <em>tốc độ xung nhịp do phần cứng quyết định, còn số lệnh và CPI phụ thuộc vào chương trình, thuật toán và cách chương trình được biên dịch</em>.</p>
-            <p>Từ công thức này rút ra ngay hai bài học lớn:</p>
-            <ol>
-              <li><strong>Tốc độ xung nhịp gấp đôi không có nghĩa máy nhanh gấp đôi.</strong> Vì hai máy có thể khác nhau cả về số lệnh phải chạy và CPI; chỉ nhìn GHz để so máy là cách so sai kinh điển.</li>
-              <li><strong>Có hai đường chính để tăng hiệu năng:</strong> giảm số lệnh (tối ưu thuật toán và chương trình) và giảm CPI (chọn phép toán rẻ hơn: ví dụ cộng <code class="inline">a + a</code> rẻ hơn nhân <code class="inline">2 × a</code>, và dịch trái 1 bit còn rẻ hơn nữa). Đây là lý do thuật toán tốt quan trọng không kém phần cứng mạnh.</li>
-            </ol>
-            <p>Nhìn về phía trước, bạn sẽ thấy vì sao phần mở đầu này đáng học kỹ. Hiểu tập lệnh và mã máy thì sau này mới đọc được một chương trình khi không có mã nguồn. Hiểu CPU và bộ nhớ thì mới hiểu tiến trình và bộ nhớ ảo ở Bài 3. Hiểu cách chương trình chạy thì mới hiểu vì sao tràn bộ đệm lại nguy hiểm đến vậy. Ở các phần sau của lộ trình, ta sẽ quay lại kiến trúc máy tính ở mức thực hành: đọc hợp ngữ, xem stack khi chương trình đang chạy, và khai thác lỗi bộ nhớ trong lab của chính mình.</p>
-
-            <div class="callout info">
-              <span class="ct">Đọc xong phần mở đầu: giờ mới đi vào cấu tạo chi tiết</span>
-              <p>Bạn vừa có bản đồ tổng thể: máy tính là gì, có 5 loại nào, nhìn theo 3 góc nhìn nào, chương trình được lưu trong bộ nhớ ra sao, mã đi từ ngôn ngữ bậc cao xuống mã máy thế nào, máy đã tiến hóa ra sao và đo hiệu năng bằng công thức nào. <strong>Phần tiếp theo ngay dưới đây mới bắt đầu mở chiếc máy ra</strong>: phần cứng là gì, phần mềm là gì, thiết bị vào/ra là gì: rồi từng linh kiện một. Nếu đọc phần sau thấy rối, hãy quay lại 8 bước này để nhớ mình đang ở đâu.</p>
+              <span class="ct">Luận đề học thuật: Tại sao Kỹ sư Bảo mật bắt buộc phải thấu triệt Hợp ngữ?</span>
+              <p>Trình biên dịch hiện đại loại bỏ hoàn toàn tên biến, cấu trúc dữ liệu trừu tượng và ngữ nghĩa ngôn ngữ bậc cao trong quá trình tạo ra tệp nhị phân (.exe, .elf). Khi thẩm định lỗ hổng trong một phần mềm thương mại đóng kín (Closed-source Binary) hoặc phân tích một mẫu mã độc nguy hiểm (Advanced Persistent Threat - APT), ta chỉ có trong tay <strong>mã máy nhị phân thô</strong>. Đọc hiểu hợp ngữ là điều kiện tiên quyết để tái tạo mô hình điều khiển dòng lệnh (Control Flow Graph - CFG) và nhận diện các lỗ hổng tràn bộ nhớ tiềm ẩn.</p>
             </div>
           </div>
 
+          <!-- CARD 2: CPU DATAPATH & VON NEUMANN -->
           <div class="card">
-            <h3>Bắt đầu từ con số 0: một chiếc máy tính gồm những phần nào?</h3>
-            <p>Đừng bắt đầu bằng CPU hay RAM: đó là cách học khiến mọi thứ rối tung. Hãy nhìn cả chiếc máy trước. Dù là điện thoại, laptop, máy tính để bàn hay máy chủ trong trung tâm dữ liệu, mọi máy tính đều có cùng một cấu tạo tổng thể, chia làm <strong>hai lớp lớn</strong>: <strong class="k">phần cứng</strong> và <strong class="k">phần mềm</strong>. Riêng phần cứng lại thường được chia nhỏ theo vị trí và nhiệm vụ: các linh kiện xử lý, lưu trữ nằm <em>bên trong</em> hộp máy, và các <strong>thiết bị vào/ra</strong> nằm ở vòng ngoài: nơi con người chạm vào máy. Nhìn sơ đồ tổng thể trước:</p>
-
-            <figure class="lesson-fig">
-              <svg viewBox="0 0 800 350" role="img" aria-label="Sơ đồ tổng thể cấu tạo máy tính: thiết bị vào đưa dữ liệu vào khối xử lý và lưu trữ, khối này trả kết quả ra thiết bị ra, phần mềm ra lệnh cho phần cứng làm việc">
-                <defs>
-                  <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-strong)"></path></marker>
-                </defs>
-                <rect class="f-box-in" x="20" y="36" width="215" height="150" rx="12"></rect>
-                <text class="f-title" x="127" y="66" text-anchor="middle">① THIẾT BỊ VÀO</text>
-                <text class="f-item" x="127" y="94" text-anchor="middle">Bàn phím, Chuột</text>
-                <text class="f-item" x="127" y="120" text-anchor="middle">Micro, Webcam</text>
-                <text class="f-item" x="127" y="146" text-anchor="middle">Máy quét, Vân tay</text>
-                <text class="f-small" x="127" y="170" text-anchor="middle">đưa dữ liệu &amp; lệnh vào máy</text>
-                <rect class="f-box-core" x="292" y="36" width="216" height="150" rx="12"></rect>
-                <text class="f-title" x="400" y="66" text-anchor="middle">② XỬ LÝ &amp; LƯU TRỮ</text>
-                <text class="f-item" x="400" y="94" text-anchor="middle">CPU: xử lý, tính toán</text>
-                <text class="f-item" x="400" y="120" text-anchor="middle">RAM: nhớ tạm khi chạy</text>
-                <text class="f-item" x="400" y="146" text-anchor="middle">Ổ đĩa: lưu lâu dài</text>
-                <text class="f-small" x="400" y="170" text-anchor="middle">gắn trên bo mạch chủ, trong hộp máy</text>
-                <rect class="f-box-out" x="565" y="36" width="215" height="150" rx="12"></rect>
-                <text class="f-title" x="672" y="66" text-anchor="middle">③ THIẾT BỊ RA</text>
-                <text class="f-item" x="672" y="94" text-anchor="middle">Màn hình</text>
-                <text class="f-item" x="672" y="120" text-anchor="middle">Loa, Tai nghe</text>
-                <text class="f-item" x="672" y="146" text-anchor="middle">Máy in</text>
-                <text class="f-small" x="672" y="170" text-anchor="middle">trả kết quả đã xử lý ra ngoài</text>
-                <text class="f-small" x="263" y="98" text-anchor="middle">dữ liệu vào</text>
-                <line class="f-arrow" x1="238" y1="118" x2="286" y2="118" marker-end="url(#arrA)"></line>
-                <text class="f-small" x="536" y="98" text-anchor="middle">kết quả ra</text>
-                <line class="f-arrow" x1="511" y1="118" x2="559" y2="118" marker-end="url(#arrA)"></line>
-                <line class="f-dash" x1="400" y1="238" x2="400" y2="192"></line>
-                <rect class="f-box-core" x="20" y="238" width="760" height="86" rx="12" style="stroke-dasharray:6 5"></rect>
-                <text class="f-title" x="400" y="268" text-anchor="middle">PHẦN MỀM: không chạm được, là các chỉ dẫn ra lệnh cho phần cứng làm việc</text>
-                <text class="f-item" x="400" y="296" text-anchor="middle">Hệ điều hành (Windows, Linux, macOS): quản lý chung &nbsp;•&nbsp; Ứng dụng (trình duyệt, game, soạn thảo…): làm việc cụ thể</text>
-              </svg>
-              <figcaption><b>Hình 1: Cấu tạo tổng thể của một máy tính.</b> Dữ liệu đi vào từ thiết bị vào, được khối xử lý &amp; lưu trữ bên trong hộp máy xử lý, rồi trả kết quả ra thiết bị ra. Phần mềm chạy “ở trên” phần cứng và ra lệnh cho toàn bộ quá trình đó. Điện thoại gộp cả ba khối vào một thân máy (màn hình cảm ứng vừa là thiết bị vào, vừa là thiết bị ra), nhưng cấu tạo về bản chất không đổi.</figcaption>
-            </figure>
-
-            <h4>1) Phần cứng (hardware): phần bạn chạm tay vào được</h4>
-            <p><strong class="k">Phần cứng</strong> là toàn bộ các bộ phận vật lý của máy tính: những thứ bạn nhìn thấy, cầm nắm, tháo lắp được. Ví dụ: con chip CPU, thanh RAM, ổ đĩa, bo mạch chủ, màn hình, bàn phím, chuột, loa. Cách nhớ đơn giản nhất: <em>thứ gì đá vào đau chân được thì là phần cứng</em>. Phần cứng tự nó không “biết” làm gì cả: một chiếc máy tính không có phần mềm cũng giống một chiếc đàn piano không có người chơi và không có bản nhạc: đầy đủ bộ phận nhưng im lặng.</p>
-
-            <h4>2) Phần mềm (software): phần không chạm được, là “bản chỉ dẫn”</h4>
-            <p><strong class="k">Phần mềm</strong> là tập hợp các chương trình: tức các dãy chỉ dẫn (lệnh) viết sẵn để bảo phần cứng phải làm gì, theo thứ tự nào. Bạn không cầm nắm được phần mềm; thứ bạn thấy trên màn hình chỉ là <em>kết quả</em> của nó. Phần mềm chia làm hai loại:</p>
+            <h3>II. Vi xử lý (CPU Datapath), Thanh ghi &amp; Nghịch lý Mô hình von Neumann</h3>
+            <p>Khối vi xử lý trung tâm (CPU) cấu thành từ ba tiểu hệ thống nền tảng:</p>
             <ul>
-              <li><strong>Hệ điều hành</strong> (Windows, Linux, macOS, Android, iOS): phần mềm nền, khởi động đầu tiên khi bật máy, quản lý toàn bộ phần cứng và mọi chương trình khác. Đây là chủ đề của <strong>Bài 3</strong> ngay sau bài này.</li>
-              <li><strong>Phần mềm ứng dụng</strong>: các chương trình phục vụ một việc cụ thể: trình duyệt web, game, phần mềm soạn thảo, nghe nhạc… Chúng chạy “ở trên” hệ điều hành và nhờ hệ điều hành điều khiển phần cứng hộ.</li>
+              <li><strong>ALU (Arithmetic Logic Unit):</strong> Khối số học &amp; logic thực thi các phép toán số nguyên (cộng, trừ, nhân, chia) và các phép toán logic thao tác trên từng bit (AND, OR, XOR, dịch bit SHR/SHL).</li>
+              <li><strong>Control Unit (CU):</strong> Khối điều khiển vi chương trình. Chịu trách nhiệm nạp mã lệnh, giải mã trường opcode, tạo ra các xung tín hiệu điều khiển đóng mở các cổng logic và multiplexer trên bus hệ thống.</li>
+              <li><strong>Register File (Tập thanh ghi kiến trúc):</strong> Các ô nhớ làm bằng mạch chốt SRAM tốc độ cao nằm trực tiếp bên trong nhân vi xử lý, cho phép đọc/ghi dữ liệu trong thời gian 1 chu kỳ xung nhịp (sub-nanosecond).</li>
             </ul>
-            <p>Nói gọn mối quan hệ: <strong>phần mềm ra lệnh, phần cứng thi hành</strong>. Bài này tập trung vào phần cứng; phần mềm hệ điều hành để dành Bài 3.</p>
 
-            <h4>3) Thiết bị vào và thiết bị ra: phân loại phần cứng theo chiều dữ liệu</h4>
-            <p>Lưu ý: thiết bị vào/ra <em>không phải</em> một nhóm tách rời khỏi phần cứng: chúng <strong>là phần cứng</strong>, chỉ là được gọi tên theo <em>hướng dữ liệu chảy</em> so với khối xử lý:</p>
-            <ul>
-              <li><strong>Thiết bị vào (Input)</strong> đưa dữ liệu và lệnh <em>từ người dùng vào máy</em>: bàn phím đưa chữ, chuột đưa lệnh chọn và di chuyển, micro đưa âm thanh, webcam đưa hình ảnh, máy quét đưa tài liệu giấy thành file, cảm biến vân tay đưa dấu vân tay.</li>
-              <li><strong>Thiết bị ra (Output)</strong> đưa kết quả đã xử lý <em>từ máy ra cho người dùng</em>: màn hình đưa hình ảnh, loa và tai nghe đưa âm thanh, máy in đưa văn bản/hình ảnh ra giấy.</li>
-              <li><strong>Thiết bị vừa vào vừa ra:</strong> màn hình cảm ứng (nhận chạm = vào, hiển thị = ra), ổ USB và ổ cứng ngoài (đọc dữ liệu vào, ghi dữ liệu ra), card mạng (gửi và nhận dữ liệu).</li>
-            </ul>
+            <h4>1. Các Thanh ghi Trọng yếu trong Kiến trúc x86-64 (System V ABI)</h4>
             <div class="table-scroll">
-            <table>
-              <tr><th>Thiết bị</th><th>Vào hay ra?</th><th>Dữ liệu gì đi qua nó</th></tr>
-              <tr><td>Bàn phím</td><td>Vào</td><td>Chữ, số, lệnh bạn gõ</td></tr>
-              <tr><td>Chuột</td><td>Vào</td><td>Di chuyển con trỏ, thao tác chọn/bấm</td></tr>
-              <tr><td>Micro</td><td>Vào</td><td>Âm thanh, giọng nói</td></tr>
-              <tr><td>Màn hình thường</td><td>Ra</td><td>Hình ảnh, chữ, video</td></tr>
-              <tr><td>Loa / tai nghe</td><td>Ra</td><td>Âm thanh</td></tr>
-              <tr><td>Máy in</td><td>Ra</td><td>Văn bản, hình ảnh in ra giấy</td></tr>
-              <tr><td>Màn hình cảm ứng</td><td>Cả hai</td><td>Vào: thao tác chạm, Ra: hình ảnh hiển thị</td></tr>
-              <tr><td>Ổ USB / card mạng</td><td>Cả hai</td><td>Đọc dữ liệu vào và ghi/gửi dữ liệu ra</td></tr>
-            </table>
+              <table>
+                <thead>
+                  <tr><th>Thanh ghi (64-bit)</th><th>Bí danh / Vai trò</th><th>Ý nghĩa cốt tử trong Bảo mật Hệ thống</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>%rip</code></td>
+                    <td><strong>Instruction Pointer</strong><br /><span class="muted small">Con trỏ lệnh</span></td>
+                    <td><strong>Thanh ghi sinh tử số 1:</strong> Luôn lưu giữ địa chỉ bộ nhớ của lệnh tiếp theo mà CPU sẽ nạp và thực thi. Chiếm quyền điều khiển giá trị trong <code>%rip</code> đồng nghĩa với việc hoàn toàn kiểm soát luồng thực thi (Control-Flow Hijacking).</td>
+                  </tr>
+                  <tr>
+                    <td><code>%rsp</code></td>
+                    <td><strong>Stack Pointer</strong><br /><span class="muted small">Con trỏ đỉnh ngăn xếp</span></td>
+                    <td>Trỏ trực tiếp vào ô nhớ tại đỉnh hiện thời của ngăn xếp (Stack Top). Thanh ghi này giảm dần khi dữ liệu được đẩy vào (push) và tăng dần khi dữ liệu được lấy ra (pop).</td>
+                  </tr>
+                  <tr>
+                    <td><code>%rbp</code></td>
+                    <td><strong>Base / Frame Pointer</strong><br /><span class="muted small">Con trỏ đáy khung hàm</span></td>
+                    <td>Làm mốc cố định để định vị các biến cục bộ và tham số của hàm hiện thời thông qua phép định địa chỉ cơ sở cộng độ lệch: <code>-0x8(%rbp)</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>%rax</code></td>
+                    <td><strong>Accumulator Register</strong></td>
+                    <td>Quy ước lưu trữ giá trị trả về của các hàm sau khi thực hiện lệnh <code>ret</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>%rdi, %rsi, %rdx, %rcx, %r8, %r9</code></td>
+                    <td><strong>Argument Registers</strong></td>
+                    <td>6 thanh ghi theo quy ước System V AMD64 ABI dùng để chuyển giao 6 tham số đầu tiên vào một hàm trước khi phải dùng đến bộ nhớ stack.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
-            <h4>Cả chiếc máy làm việc theo một chu trình: Nhập → Xử lý → Lưu trữ → Xuất</h4>
-            <p>Giờ nối các phần lại với nhau. Mọi việc máy tính làm: từ gõ một chữ tới chơi game: đều là lặp lại chu trình 4 bước này:</p>
-            <figure class="lesson-fig">
-              <svg viewBox="0 0 800 172" role="img" aria-label="Chu trình làm việc của máy tính: nhập dữ liệu, xử lý bằng CPU, lưu trữ ở RAM và ổ đĩa, xuất kết quả ra màn hình và loa">
-                <defs>
-                  <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-strong)"></path></marker>
-                </defs>
-                <rect class="f-box-in" x="10" y="26" width="172" height="88" rx="12"></rect>
-                <text class="f-title" x="96" y="58" text-anchor="middle">1, NHẬP</text>
-                <text class="f-small" x="96" y="80" text-anchor="middle">Bàn phím, chuột</text>
-                <text class="f-small" x="96" y="98" text-anchor="middle">đưa dữ liệu vào</text>
-                <rect class="f-box-core" x="214" y="26" width="172" height="88" rx="12"></rect>
-                <text class="f-title" x="300" y="58" text-anchor="middle">2, XỬ LÝ</text>
-                <text class="f-small" x="300" y="80" text-anchor="middle">CPU tính toán</text>
-                <text class="f-small" x="300" y="98" text-anchor="middle">theo lệnh của phần mềm</text>
-                <rect class="f-box-plain" x="418" y="26" width="172" height="88" rx="12"></rect>
-                <text class="f-title" x="504" y="58" text-anchor="middle">3, LƯU TRỮ</text>
-                <text class="f-small" x="504" y="80" text-anchor="middle">RAM giữ tạm khi chạy</text>
-                <text class="f-small" x="504" y="98" text-anchor="middle">Ổ đĩa giữ lâu dài</text>
-                <rect class="f-box-out" x="622" y="26" width="168" height="88" rx="12"></rect>
-                <text class="f-title" x="706" y="58" text-anchor="middle">4, XUẤT</text>
-                <text class="f-small" x="706" y="80" text-anchor="middle">Màn hình, loa</text>
-                <text class="f-small" x="706" y="98" text-anchor="middle">trả kết quả ra</text>
-                <line class="f-arrow" x1="185" y1="70" x2="208" y2="70" marker-end="url(#arrB)"></line>
-                <line class="f-arrow" x1="389" y1="70" x2="412" y2="70" marker-end="url(#arrB)"></line>
-                <line class="f-arrow" x1="593" y1="70" x2="616" y2="70" marker-end="url(#arrB)"></line>
-                <text class="f-small" x="400" y="148" text-anchor="middle">Chu trình này lặp lại liên tục, hàng tỉ lần, trong suốt lúc máy đang hoạt động</text>
-              </svg>
-              <figcaption><b>Hình 2: Chu trình làm việc của máy tính.</b> Ví dụ cụ thể: bạn gõ phím “A” (nhập) → CPU xử lý theo lệnh của phần mềm soạn thảo (xử lý) → chữ “A” được giữ tạm trong RAM và ghi xuống ổ đĩa khi bạn lưu file (lưu trữ) → chữ “A” hiện lên màn hình (xuất).</figcaption>
-            </figure>
-            <div class="callout info">
-              <span class="ct">Đã có bức tranh tổng thể: giờ mới mở hộp máy ra</span>
-              <p>Các phần tiếp theo chỉ là “phóng to” ô số ② trong Hình 1: bên trong khối xử lý &amp; lưu trữ có những linh kiện nào, mỗi linh kiện làm gì, và chúng phối hợp ra sao để chạy một chương trình. Nếu lúc nào đọc thấy rối, cứ quay lại hai hình trên để nhớ mình đang ở đâu trong bức tranh lớn.</p>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Mở hộp máy ra: phần cứng bên trong gồm những gì?</h3>
-            <p>Bên trong hộp máy (với điện thoại và laptop, các linh kiện này được thu nhỏ và hàn chặt vào một thân máy duy nhất) là nơi dữ liệu được xử lý và lưu trữ. Tất cả đều gắn trên một tấm bảng mạch lớn gọi là bo mạch chủ:</p>
-
-            <figure class="lesson-fig">
-              <svg viewBox="0 0 800 430" role="img" aria-label="Sơ đồ đơn giản hoá bên trong hộp máy tính: CPU, RAM và card đồ họa gắn trên bo mạch chủ, ổ đĩa SSD, quạt tản nhiệt và bộ nguồn">
-                <rect class="f-box-plain" x="25" y="15" width="750" height="400" rx="18"></rect>
-                <text class="f-small" x="45" y="40">VỎ HỘP MÁY</text>
-                <rect class="f-box-core" x="55" y="52" width="480" height="338" rx="10" style="fill:var(--accent-softer)"></rect>
-                <text class="f-small" x="72" y="76">BO MẠCH CHỦ (MAINBOARD): mọi linh kiện gắn và nối với nhau qua đây</text>
-                <rect class="f-box-core" x="95" y="95" width="130" height="95" rx="8"></rect>
-                <text class="f-title" x="160" y="136" text-anchor="middle">CPU</text>
-                <text class="f-small" x="160" y="160" text-anchor="middle">bộ xử lý trung tâm</text>
-                <rect class="f-box-in" x="265" y="95" width="20" height="95" rx="3"></rect>
-                <rect class="f-box-in" x="295" y="95" width="20" height="95" rx="3"></rect>
-                <rect class="f-box-in" x="325" y="95" width="20" height="95" rx="3"></rect>
-                <text class="f-title" x="305" y="216" text-anchor="middle">RAM</text>
-                <text class="f-small" x="305" y="234" text-anchor="middle">các thanh nhớ tạm</text>
-                <rect class="f-box-plain" x="95" y="300" width="330" height="48" rx="8"></rect>
-                <text class="f-item" x="260" y="329" text-anchor="middle">Card đồ họa (GPU): chuyên xử lý hình ảnh</text>
-                <rect class="f-box-in" x="575" y="60" width="170" height="80" rx="8"></rect>
-                <text class="f-title" x="660" y="94" text-anchor="middle">Ổ đĩa SSD</text>
-                <text class="f-small" x="660" y="116" text-anchor="middle">lưu trữ lâu dài</text>
-                <circle class="f-box-plain" cx="660" cy="212" r="38"></circle>
-                <circle class="f-box-plain" cx="660" cy="212" r="13"></circle>
-                <text class="f-small" x="660" y="272" text-anchor="middle">Quạt tản nhiệt</text>
-                <rect class="f-box-out" x="575" y="300" width="170" height="70" rx="8"></rect>
-                <text class="f-title" x="660" y="330" text-anchor="middle">Nguồn (PSU)</text>
-                <text class="f-small" x="660" y="352" text-anchor="middle">cấp điện cho cả máy</text>
-              </svg>
-              <figcaption><b>Hình 3: Bên trong hộp máy (đã đơn giản hoá).</b> CPU, RAM và card đồ họa cắm trực tiếp lên bo mạch chủ; ổ đĩa nối với bo mạch chủ bằng cáp (hoặc cắm thẳng lên nó); bộ nguồn cấp điện cho mọi linh kiện; quạt thổi gió làm mát vì CPU sinh rất nhiều nhiệt khi chạy. Thứ tự đọc tiếp theo đúng theo hành trình của dữ liệu: bo mạch chủ → CPU → thanh ghi → RAM → ổ đĩa.</figcaption>
-            </figure>
-
-            <h4>Bo mạch chủ (mainboard / motherboard): tấm nền gắn kết mọi thứ</h4>
-            <p><strong class="k">Bo mạch chủ</strong> là bảng mạch lớn nhất trong máy, là nơi mọi linh kiện cắm vào và nói chuyện với nhau: CPU, RAM, ổ đĩa, card đồ họa đều nối qua nó. Nó không tự tính toán gì đáng kể: vai trò của nó giống hệ thống đường sá và dây điện trong một thành phố: bản thân đường không sản xuất ra hàng hoá, nhưng không có đường thì nhà máy (CPU), kho hàng (RAM, ổ đĩa) và cửa hàng (thiết bị vào/ra) không trao đổi được gì với nhau. Khi nghe nói một máy “chết main”, nghĩa là tấm nền này hỏng và cả máy tê liệt dù từng linh kiện riêng lẻ có thể vẫn tốt.</p>
-
-            <h4>CPU: bộ xử lý trung tâm, nơi mọi tính toán diễn ra</h4>
-            <p><strong class="k">CPU</strong> (bộ xử lý trung tâm) là con chip thực thi các lệnh của chương trình: “đầu não” của khối xử lý trong Hình 1. Hãy hình dung nó như một người thợ cực kỳ nhanh nhưng không hề sáng tạo: nó chỉ lặp đi lặp lại một vòng 3 bước, hàng tỉ lần mỗi giây:</p>
+            <h4>2. Chu trình Máy lệnh (Instruction Execution Cycle)</h4>
+            <p>Mọi bộ vi xử lý tuân thủ một chu trình vòng lặp trạng thái xác định bất tận, thực hiện hàng tỷ chu kỳ xung nhịp mỗi giây:</p>
             <ol>
-              <li><strong>Nạp lệnh (Fetch):</strong> lấy lệnh tiếp theo từ bộ nhớ RAM, tại địa chỉ mà thanh ghi con trỏ lệnh đang chỉ tới.</li>
-              <li><strong>Giải mã (Decode):</strong> xem lệnh đó bảo làm gì: cộng hai số, chép dữ liệu, nhảy tới chỗ khác…</li>
-              <li><strong>Thực thi (Execute):</strong> làm đúng việc đó, ghi kết quả vào thanh ghi hoặc RAM, rồi quay lại bước 1 với lệnh kế tiếp.</li>
+              <li><strong>Nạp lệnh (Instruction Fetch - IF):</strong> CPU đưa địa chỉ chứa trong thanh ghi <code>%rip</code> lên bus địa chỉ, đọc mã máy từ bộ nhớ chính (RAM/L1 Cache) nạp vào Thanh ghi Lệnh (Instruction Register - IR).</li>
+              <li><strong>Giải mã lệnh (Instruction Decode - ID):</strong> Khối điều khiển phân tích các trường bit trong opcode để xác định loại lệnh, các thanh ghi toán hạng và chế độ định địa chỉ.</li>
+              <li><strong>Thực thi lệnh (Execute - EX):</strong> ALU thực hiện tính toán, hoặc khối nạp/lưu (LSU) đọc/ghi dữ liệu bộ nhớ, hoặc khối điều khiển cập nhật lại địa chỉ đích cho <code>%rip</code> trong trường hợp rẽ nhánh (Jump/Call). Kết thúc chu kỳ, <code>%rip</code> được tự động tăng lên để trỏ sang lệnh tiếp theo.</li>
             </ol>
-            <p>Tốc độ lặp vòng này gọi là <em>xung nhịp</em> (clock), đo bằng GHz: CPU 3 GHz lặp khoảng 3 tỉ vòng mỗi giây. CPU hiện đại có nhiều <strong>nhân (core)</strong>: mỗi nhân là một “người thợ” độc lập chạy vòng lặp riêng, nên máy làm được nhiều việc cùng lúc thật sự, chứ không chỉ trông như vậy.</p>
-            <p>Điểm quan trọng nhất với dân bảo mật: <strong>CPU không phân biệt “lệnh của chương trình” với “dữ liệu”</strong>: nó cứ thấy địa chỉ nào được trỏ tới là nó thực thi nội dung ở đó như lệnh. Gần như mọi kỹ thuật khai thác bộ nhớ đều lợi dụng đúng tính chất này.</p>
 
             <figure class="lesson-fig">
-              <svg viewBox="0 0 640 300" role="img" aria-label="Vòng lặp của CPU: nạp lệnh từ RAM, giải mã lệnh, thực thi, rồi quay lại nạp lệnh tiếp theo">
+              <svg viewBox="0 0 640 300" role="img" aria-label="Vòng lặp máy lệnh của CPU: Fetch, Decode, Execute">
                 <defs>
                   <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-strong)"></path></marker>
                 </defs>
-                <path class="f-arrow" d="M 378 100 Q 448 118 462 152" marker-end="url(#arrD)"></path>
-                <path class="f-arrow" d="M 402 232 Q 320 262 238 232" marker-end="url(#arrD)"></path>
-                <path class="f-arrow" d="M 178 152 Q 192 118 262 100" marker-end="url(#arrD)"></path>
-                <circle class="f-box-core" cx="320" cy="72" r="60"></circle>
-                <text class="f-title" x="320" y="66" text-anchor="middle">NẠP LỆNH</text>
-                <text class="f-small" x="320" y="86" text-anchor="middle">Fetch: lấy lệnh từ RAM</text>
-                <circle class="f-box-core" cx="472" cy="212" r="60"></circle>
-                <text class="f-title" x="472" y="206" text-anchor="middle">GIẢI MÃ</text>
-                <text class="f-small" x="472" y="226" text-anchor="middle">Decode: lệnh bảo làm gì?</text>
-                <circle class="f-box-core" cx="168" cy="212" r="60"></circle>
-                <text class="f-title" x="168" y="206" text-anchor="middle">THỰC THI</text>
-                <text class="f-small" x="168" y="226" text-anchor="middle">Execute: làm đúng việc đó</text>
-                <text class="f-small" x="320" y="176" text-anchor="middle">lặp lại khoảng</text>
-                <text class="f-small" x="320" y="194" text-anchor="middle">3 tỉ lần mỗi giây</text>
+                <path class="f-arrow" d="M 378 100 Q 448 68 496 112" marker-end="url(#arrD)"></path>
+                <path class="f-arrow" d="M 496 188 Q 448 232 378 200" marker-end="url(#arrD)"></path>
+                <path class="f-arrow" d="M 262 200 Q 192 232 144 188" marker-end="url(#arrD)"></path>
+                <path class="f-arrow" d="M 144 112 Q 192 68 262 100" marker-end="url(#arrD)"></path>
+                <rect class="f-box-core" x="238" y="60" width="164" height="64" rx="12"></rect>
+                <text class="f-title" x="320" y="88" text-anchor="middle">1. NẠP LỆNH (FETCH)</text>
+                <text class="f-small" x="320" y="108" text-anchor="middle">Đọc byte từ RAM tại %rip</text>
+                <rect class="f-box-in" x="440" y="126" width="164" height="64" rx="12"></rect>
+                <text class="f-title" x="522" y="154" text-anchor="middle">2. GIẢI MÃ (DECODE)</text>
+                <text class="f-small" x="522" y="174" text-anchor="middle">CU phân tích Opcode</text>
+                <rect class="f-box-out" x="238" y="176" width="164" height="64" rx="12"></rect>
+                <text class="f-title" x="320" y="204" text-anchor="middle">3. THỰC THI (EXECUTE)</text>
+                <text class="f-small" x="320" y="224" text-anchor="middle">ALU tính / Cập nhật %rip</text>
+                <rect class="f-box-plain" x="36" y="126" width="164" height="64" rx="12"></rect>
+                <text class="f-title" x="118" y="154" text-anchor="middle">TĂNG CON TRỎ LỆNH</text>
+                <text class="f-small" x="118" y="174" text-anchor="middle">%rip ← %rip + chiều dài lệnh</text>
               </svg>
-              <figcaption><b>Hình 4: Vòng làm việc của CPU.</b> Toàn bộ “sự thông minh” của máy tính, từ chạy game tới lướt web, khi bóc ra đều chỉ là vòng lặp 3 bước này chạy đủ nhanh. Hacker quan tâm tới vòng này vì ai điều khiển được “lệnh tiếp theo” (xem thanh ghi RIP ngay dưới đây) là điều khiển được cả chương trình.</figcaption>
+              <figcaption><b>Hình 2.3: Chu trình Máy lệnh Fetch-Decode-Execute.</b> Vòng tuần hoàn xác định làm nên sức mạnh tính toán nhưng hoàn toàn thụ động tuân thủ theo con trỏ lệnh %rip.</figcaption>
             </figure>
 
-            <h4>Thanh ghi (register): bàn làm việc nhỏ xíu ngay trong CPU</h4>
-            <p>RAM nằm ngoài CPU, mỗi lần lấy dữ liệu từ RAM đều tốn thời gian chờ. Vì vậy ngay bên trong CPU có một lượng rất nhỏ bộ nhớ siêu nhanh gọi là <strong class="k">thanh ghi</strong>: coi như mặt bàn làm việc của người thợ: thứ đang làm dở để ngay trên bàn, cần là cầm lên liền, không phải chạy ra kho (RAM) lấy. Mỗi thanh ghi chỉ chứa một con số (thường 64 bit trên máy hiện nay). Vài thanh ghi đặc biệt bạn sẽ gặp lại mãi:</p>
+            <h4>3. Khiếm khuyết Lịch sử: Kiến trúc von Neumann (Stored-Program Architecture)</h4>
+            <p>Năm 1945, nhà toán học John von Neumann đã đặt nền móng cho kiến trúc máy tính hiện đại với một nguyên lý đột phá: <strong>Stored-Program</strong>. Thay vì phải cấu hình nối lại dây cơ học cho mỗi bài toán, <em>cả lệnh điều khiển (Instructions) và dữ liệu tính toán (Data) đều được số hóa nhị phân và lưu trữ chung trong cùng một không gian bộ nhớ vật lý</em>.</p>
+
+            <div class="callout danger">
+              <span class="ct">Gốc rễ triết học của Lỗ hổng An toàn Bộ nhớ</span>
+              <p>Phần cứng CPU về mặt vật lý <strong>hoàn toàn không có khả năng phân biệt</strong> giữa một chuỗi byte biểu diễn hình ảnh, một chuỗi ký tự người dùng nhập vào, hay một lệnh máy hợp lệ. Một khi thanh ghi con trỏ lệnh <code>%rip</code> bị dẫn dụ trỏ tới một vùng nhớ bất kỳ, CPU sẽ giải mã các byte tại đó thành chỉ dẫn và thực thi mù quáng. Đây chính là tiền đề cốt lõi của kỹ thuật tấn công chèn mã <strong>Shellcode Injection</strong> kinh điển. Để khắc phục khiếm khuyết phần cứng này, các kiến trúc hiện đại sau này phải bổ sung công nghệ phân quyền trang nhớ ở mức phần cứng: cờ <strong>NX/XD bit (No-Execute / Execute-Disable)</strong> kết hợp nguyên lý hệ điều hành <strong>W^X (Write XOR Execute)</strong>.</p>
+            </div>
+          </div>
+
+          <!-- CARD 3: PHÂN TẦNG BỘ NHỚ VÀ TIẾN TRÌNH -->
+          <div class="card">
+            <h3>III. Phân tầng Bộ nhớ (Memory Hierarchy) &amp; Không gian Bộ nhớ Tiến trình</h3>
+            <p>Trong kỹ thuật vi xử lý, không thể chế tạo một bộ nhớ vừa đạt tốc độ tức thời của thanh ghi, vừa có dung lượng hàng Terabyte, lại có giá thành rẻ. Do đó, các kỹ sư máy tính áp dụng <strong>Nguyên lý Truy cập Cục bộ (Principle of Locality)</strong> gồm cục bộ thời gian (Temporal: dữ liệu vừa dùng sẽ sớm dùng lại) và cục bộ không gian (Spatial: dữ liệu cạnh ô nhớ vừa truy cập sẽ sớm được gọi) để xây dựng hệ thống phân tầng bộ nhớ:</p>
+
+            <figure class="lesson-fig">
+              <div class="mem-row"><span class="mem-name">Registers</span><div class="mem-bar" style="inline-size:16%"></div><span class="mem-note">Độ trễ &lt; 1 ns (1 chu kỳ). Dung lượng ~ vài trăm byte. Nằm trực tiếp trong CPU Datapath.</span></div>
+              <div class="mem-row"><span class="mem-name">SRAM Caches</span><div class="mem-bar b2" style="inline-size:36%"></div><span class="mem-note">Độ trễ 1 – 15 ns (L1, L2, L3). Dung lượng vài chục KB đến hàng trăm MB. Tích hợp trên vi mạch bán dẫn chip.</span></div>
+              <div class="mem-row"><span class="mem-name">DRAM (RAM)</span><div class="mem-bar b3" style="inline-size:68%"></div><span class="mem-note">Độ trễ 50 – 100 ns. Dung lượng 8 – 128 GB. Bộ nhớ chính khả biến (Volatile Memory - mất điện là mất dữ liệu).</span></div>
+              <div class="mem-row"><span class="mem-name">Ổ đĩa NVMe/SSD</span><div class="mem-bar b4" style="inline-size:100%"></div><span class="mem-note">Độ trễ hàng chục micro-giây. Dung lượng hàng Terabyte. Bất biến (Non-volatile - lưu trữ dài hạn qua chip Flash NAND).</span></div>
+              <figcaption><b>Hình 2.4: Phân tầng Bộ nhớ (Memory Hierarchy).</b> Tốc độ truy xuất và dung lượng biến thiên nghịch đảo. Chênh lệch thời gian giữa Cache hit và Cache miss là cơ sở của các cuộc tấn công vi kiến trúc kênh phụ (Cache Side-channel Attacks như Meltdown/Spectre).</figcaption>
+            </figure>
+
+            <h4>1. Hành trình Nạp Thực thi một Chương trình (ELF Binary Lifecycle)</h4>
+            <p>Một chương trình viết bằng C khi chưa chạy chỉ là một tệp thực thi nhị phân tĩnh (Static Executable định dạng ELF trên Linux hoặc PE trên Windows) nằm im lìm trên ổ đĩa. Khi người dùng khởi chạy:</p>
+            <ol>
+              <li>Hệ điều hành nhận diện qua lời gọi hệ thống <code>execve</code>, khởi tạo cấu trúc dữ liệu quản lý tiến trình (Process Control Block - PCB).</li>
+              <li>Bộ quản lý bộ nhớ (MMU) ánh xạ một <strong>Không gian Địa chỉ Ảo (Virtual Address Space)</strong> riêng biệt cho tiến trình.</li>
+              <li>Trình nạp hệ điều hành (OS Loader) sao chép các phân đoạn (Segments) cần thiết từ ổ đĩa lên bộ nhớ RAM.</li>
+              <li>CPU thiết lập thanh ghi <code>%rip</code> trỏ tới điểm vào của chương trình (Entry Point, thường là nhãn <code>_start</code> trước khi chuyển giao vào hàm <code>main</code>).</li>
+            </ol>
+
+            <h4>2. Giải phẫu Không gian Địa chỉ Ảo của Tiến trình (Process Memory Layout)</h4>
+            <p>Trên nền tảng Linux x86-64, mỗi tiến trình người dùng sở hữu một không gian địa chỉ ảo 48-bit tiêu chuẩn (từ <code>0x0000000000000000</code> tới <code>0x00007FFFFFFFFFFF</code>), được phân bổ nghiêm ngặt thành các phân vùng chức năng:</p>
+
+            <figure class="lesson-fig">
+              <svg viewBox="0 0 800 340" role="img" aria-label="Bố cục Không gian Địa chỉ Bộ nhớ Ảo của Tiến trình 64-bit">
+                <rect class="f-box-plain" x="140" y="20" width="520" height="42" rx="8"></rect>
+                <text class="f-title" x="400" y="44" text-anchor="middle">Đoạn .text (Code Segment) — Quyền: r-x (Read &amp; Execute)</text>
+                <text class="f-small" x="400" y="58" text-anchor="middle">Chứa mã máy nhị phân thuần túy. Bị khóa ghi để ngăn chương trình tự biến đổi mã.</text>
+                <rect class="f-box-in" x="140" y="70" width="520" height="42" rx="8"></rect>
+                <text class="f-title" x="400" y="94" text-anchor="middle">Đoạn .data &amp; .bss (Data Segments) — Quyền: rw- (Read &amp; Write)</text>
+                <text class="f-small" x="400" y="108" text-anchor="middle">Lưu trữ biến toàn cục (global variables) đã khởi tạo (.data) và chưa khởi tạo (.bss).</text>
+                <rect class="f-box-core" x="140" y="120" width="520" height="56" rx="8"></rect>
+                <text class="f-title" x="400" y="146" text-anchor="middle">VÙNG NHỚ HEAP (CẤP PHÁT ĐỘNG) — Phát triển HƯỚNG LÊN ↑ (Địa chỉ cao)</text>
+                <text class="f-small" x="400" y="164" text-anchor="middle">Mở rộng bằng brk/sbrk hoặc mmap khi chương trình gọi malloc() / new.</text>
+                <rect class="f-box-plain" x="140" y="184" width="520" height="34" rx="8" style="stroke-dasharray: 4 4;"></rect>
+                <text class="f-small" x="400" y="206" text-anchor="middle">Vùng nhớ rỗng dự trữ &amp; Thư viện chia sẻ động (Shared Libraries / libc.so)</text>
+                <rect class="f-box-out" x="140" y="226" width="520" height="56" rx="8"></rect>
+                <text class="f-title" x="400" y="252" text-anchor="middle">VÙNG NHỚ STACK (NGĂN XẾP) — Phát triển HƯỚNG XUỐNG ↓ (Địa chỉ thấp)</text>
+                <text class="f-small" x="400" y="270" text-anchor="middle">Quản lý Khung hàm (Stack Frames), Biến cục bộ, Tham số và ĐỊA CHỈ QUAY VỀ (Return Address).</text>
+                <text class="f-small" x="60" y="44" text-anchor="start">0x00000000 (Thấp)</text>
+                <text class="f-small" x="60" y="270" text-anchor="start">0x7FFFFFFF (Cao)</text>
+              </svg>
+              <figcaption><b>Hình 2.5: Bản đồ Không gian Địa chỉ Bộ nhớ Ảo của Tiến trình Linux x86-64.</b> Stack phát triển ngược hướng với Heap. Cấu trúc địa chỉ thấp đến cao quy định trực tiếp chiều tràn bộ đệm khi tấn công bộ nhớ.</figcaption>
+            </figure>
+          </div>
+
+          <!-- CARD 4: STACK, HEAP VÀ BUFFER OVERFLOW -->
+          <div class="card">
+            <h3>IV. Khung hàm Ngăn xếp (Stack Frame) &amp; Giải phẫu Cơ chế Tràn bộ đệm</h3>
+            <p>Hai cấu trúc dữ liệu quản lý bộ nhớ năng động quan trọng nhất của tiến trình là <strong>Ngăn xếp (Stack)</strong> và <strong>Vùng nhớ động (Heap)</strong>:</p>
+
             <div class="table-scroll">
-            <table>
-              <tr><th>Thanh ghi</th><th>Giữ cái gì</th><th>Vì sao quan trọng</th></tr>
-              <tr><td class="mono">Thanh ghi RIP / PC</td><td>Địa chỉ của lệnh <em>sắp</em> thực thi</td><td>Ai điều khiển được thanh ghi này là điều khiển được chương trình chạy tiếp cái gì: mục tiêu số 1 của khai thác tràn bộ đệm</td></tr>
-              <tr><td class="mono">RSP / SP</td><td>Địa chỉ đỉnh hiện tại của ngăn xếp (stack)</td><td>Cho CPU biết biến cục bộ và địa chỉ quay về đang nằm ở đâu</td></tr>
-              <tr><td class="mono">RBP / BP</td><td>Địa chỉ đáy của khung stack hiện tại</td><td>Mốc để tìm các biến của hàm đang chạy</td></tr>
-              <tr><td class="mono">RAX, RBX, RCX…</td><td>Thanh ghi đa năng: giữ số đang tính, tham số truyền cho hàm, kết quả trả về</td><td>Khi đọc mã máy / hợp ngữ (Phần 4) bạn sẽ thấy chúng liên tục</td></tr>
-            </table>
+              <table>
+                <thead>
+                  <tr><th>Tiêu chí Kỹ thuật</th><th>Ngăn xếp Thực thi (Call Stack)</th><th>Vùng nhớ Động (Heap)</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cơ chế Quản lý</strong></td>
+                    <td>Tự động hóa hoàn toàn bởi trình biên dịch theo cấu trúc LIFO (Last-In, First-Out).</td>
+                    <td>Lập trình viên chủ động cấp phát và giải phóng thủ công (<code>malloc</code> / <code>free</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tốc độ &amp; Hiệu năng</strong></td>
+                    <td>Cực nhanh (chỉ cần điều chỉnh tăng giảm thanh ghi <code>%rsp</code>).</td>
+                    <td>Chậm hơn đáng kể (thuật toán tìm kiếm block nhớ trống, chống phân mảnh bộ nhớ).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Vòng đời dữ liệu</strong></td>
+                    <td>Ràng buộc chặt chẽ với phạm vi thực thi của hàm (Function Scope).</td>
+                    <td>Kéo dài vô thời hạn cho tới khi được giải phóng hoặc tiến trình kết thúc.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lỗ hổng Tiềm ẩn</strong></td>
+                    <td><strong>Stack Buffer Overflow</strong> (Tràn bộ đệm đè con trỏ lệnh).</td>
+                    <td><strong>Use-After-Free</strong>, Heap Corruption, Double Free, Memory Leaks.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
-            <h4>RAM: kho làm việc chung, tắt điện là mất hết</h4>
-            <p><strong class="k">RAM</strong> là bộ nhớ chính của máy: nơi hệ điều hành, các chương trình đang chạy và dữ liệu của chúng nằm trong lúc máy bật. Mỗi ô nhớ trong RAM có một <em>địa chỉ</em> (một con số), CPU đọc/ghi dữ liệu theo địa chỉ: giống nhà kho đánh số từng kệ. Ba tính chất phải nhớ: RAM <strong>nhanh hơn ổ đĩa rất nhiều</strong> nhưng <strong>chậm hơn thanh ghi</strong>; RAM <strong>mất toàn bộ nội dung khi tắt điện</strong>; và dung lượng RAM hữu hạn nên hệ điều hành phải liên tục quản lý xem chương trình nào được dùng ô nào (đó là việc của Bài 3).</p>
+            <h4>1. Cấu trúc Khung hàm (Stack Frame Anatomy)</h4>
+            <p>Mỗi khi chương trình thực thi một lời gọi hàm (ví dụ hàm <code>main()</code> gọi hàm <code>authenticate()</code>), kiến trúc bộ vi xử lý và hệ điều hành sẽ tiến hành thiết lập một <strong>Khung hàm (Stack Frame)</strong> mới trên đỉnh ngăn xếp:</p>
+            <ol>
+              <li>Lệnh <code>call</code> đẩy địa chỉ của lệnh nằm ngay sau nó lên đỉnh stack: đây chính là <strong class="k">Địa chỉ quay về (Return Address)</strong>.</li>
+              <li>Hàm được gọi lưu lại giá trị con trỏ đáy cũ bằng <code>push %rbp</code> (Saved Frame Pointer - SFP).</li>
+              <li>Cập nhật con trỏ đáy mới bằng <code>mov %rsp, %rbp</code>.</li>
+              <li>Hạ con trỏ đỉnh <code>%rsp</code> xuống một khoảng (ví dụ <code>sub $0x20, %rsp</code>) để dành chỗ cho các <strong>Biến cục bộ (Local Variables)</strong>.</li>
+            </ol>
 
-            <h4>Ổ đĩa (SSD / HDD): nơi lưu trữ lâu dài, tắt máy vẫn còn</h4>
-            <p>RAM nhanh nhưng quên sạch khi tắt điện, nên máy cần một nơi cất dữ liệu lâu dài: đó là <strong class="k">ổ đĩa</strong>. Hệ điều hành, chương trình, ảnh, tài liệu của bạn đều nằm trên ổ đĩa khi máy tắt: và được chép lên RAM mỗi khi cần chạy. Có hai loại phổ biến: <strong>HDD</strong> là ổ cơ học có đĩa quay và kim đọc (rẻ, dung lượng lớn, chậm, đời cũ) và <strong>SSD</strong> là ổ dùng chip nhớ flash, không có bộ phận chuyển động (nhanh hơn hẳn, máy hiện nay gần như đều dùng SSD). Ghi nhớ cặp đối lập này: <strong>RAM = nơi làm việc tạm thời, tốc độ cao; ổ đĩa = nhà kho lâu dài, tốc độ thấp hơn</strong>.</p>
-
-            <h4>Nhìn lại: các tầng bộ nhớ xếp theo tốc độ: nhanh thì nhỏ, lớn thì chậm</h4>
-            <p>Để ý một quy luật xuyên suốt phần cứng: bộ nhớ càng gần CPU và càng nhanh thì càng đắt và càng nhỏ, càng xa thì càng chậm nhưng càng chứa được nhiều. Bốn tầng xếp từ nhanh nhất tới chậm nhất như sau:</p>
             <figure class="lesson-fig">
-              <div class="mem-row"><span class="mem-name">Thanh ghi</span><div class="mem-bar" style="inline-size:16%"></div><span class="mem-note">Nhanh nhất, chỉ vài chục ô số, nằm ngay trong CPU, giữ số đang tính dở</span></div>
-              <div class="mem-row"><span class="mem-name">Cache</span><div class="mem-bar b2" style="inline-size:34%"></div><span class="mem-note">Rất nhanh, vài MB tới vài chục MB, lớp đệm giữa CPU và RAM, giữ sẵn dữ liệu CPU hay dùng lại</span></div>
-              <div class="mem-row"><span class="mem-name">RAM</span><div class="mem-bar b3" style="inline-size:62%"></div><span class="mem-note">Nhanh, vài GB tới vài chục GB, nơi chương trình đang chạy sống, mất sạch khi tắt điện</span></div>
-              <div class="mem-row"><span class="mem-name">Ổ đĩa</span><div class="mem-bar b4" style="inline-size:100%"></div><span class="mem-note">Chậm nhất trong nhóm, hàng trăm GB tới vài TB, giữ dữ liệu lâu dài, tắt máy vẫn còn</span></div>
-              <figcaption><b>Hình 5: Thang tốc độ và dung lượng của các tầng bộ nhớ.</b> Độ dài thanh tượng trưng cho dung lượng tương đối. CPU luôn muốn lấy dữ liệu ở tầng gần nhất có thể; hệ điều hành (Bài 3) chính là bên lo việc dọn dẹp, sắp xếp dữ liệu qua lại giữa các tầng này sao cho máy chạy mượt.</figcaption>
+              <svg viewBox="0 0 680 280" role="img" aria-label="Giải phẫu một Khung hàm Ngăn xếp và cơ chế Tràn bộ đệm">
+                <rect class="f-box-plain" x="140" y="20" width="400" height="46" rx="6"></rect>
+                <text class="f-title" x="340" y="48" text-anchor="middle">Tham số truyền vào hàm (Arguments / Caller Context)</text>
+                <rect class="f-box-out" x="140" y="74" width="400" height="46" rx="6"></rect>
+                <text class="f-title" x="340" y="102" text-anchor="middle">ĐỊA CHỈ QUAY VỀ (RETURN ADDRESS) ← MỤC TIÊU CỦA ATTACKER</text>
+                <rect class="f-box-in" x="140" y="128" width="400" height="46" rx="6"></rect>
+                <text class="f-title" x="340" y="156" text-anchor="middle">Saved Frame Pointer (SFP - %rbp cũ)</text>
+                <rect class="f-box-core" x="140" y="182" width="400" height="64" rx="6"></rect>
+                <text class="f-title" x="340" y="210" text-anchor="middle">Mảng đệm cục bộ: char buffer[64]</text>
+                <text class="f-small" x="340" y="232" text-anchor="middle">Dữ liệu ghi từ ĐỊA CHỈ THẤP lên ĐỊA CHỈ CAO (Tràn ngược lên Return Address) ↑</text>
+                <path class="f-arrow" d="M 560 214 L 560 98" marker-end="url(#arr0)"></path>
+                <text class="f-small" x="575" y="160" text-anchor="start">Hướng ghi tràn</text>
+              </svg>
+              <figcaption><b>Hình 2.6: Cấu trúc chi tiết một Stack Frame.</b> Do mảng ký tự ghi từ chỉ số thấp đến cao (từ dưới lên trên trên biểu đồ), dữ liệu thừa thãi không kiểm soát sẽ tràn qua SFP và ghi đè trực tiếp lên Return Address.</figcaption>
             </figure>
 
-            <h4>Các linh kiện còn lại bạn sẽ gặp trong hộp máy</h4>
+            <h4>2. Giải phẫu Cơ chế Tràn bộ đệm Ngăn xếp (Stack Buffer Overflow)</h4>
+            <p>Hãy xem xét một đoạn mã nguồn C kinh điển:</p>
+            <div class="code-wrap">
+              <pre><code>void vuln_func() {
+    char buffer[16];
+    gets(buffer); // Hàm nguy hiểm: Đọc không giới hạn kích thước!
+}</code></pre>
+              <button class="copy-btn" type="button">Copy</button>
+            </div>
+            <p>Phân tích diễn tiến ở cấp độ vi kiến trúc:</p>
             <ul>
-              <li><strong>Card đồ họa (GPU):</strong> bộ xử lý chuyên tính toán hình ảnh: vẽ game, dựng video. Cấu tạo giống CPU nhưng có hàng nghìn nhân nhỏ chạy song song, nên cũng được dùng để bẻ mật khẩu và huấn luyện AI.</li>
-              <li><strong>Bộ nguồn (PSU):</strong> biến điện lưới thành các mức điện mà linh kiện dùng được và cấp cho toàn bộ máy. Không có nó, mọi linh kiện đều “chết đói”.</li>
-              <li><strong>Quạt và tản nhiệt:</strong> CPU và GPU khi chạy sinh rất nhiều nhiệt; tản nhiệt dẫn nhiệt ra, quạt thổi gió nóng đi. Quá nóng thì máy tự chậm lại hoặc tắt để tự bảo vệ.</li>
-              <li><strong>Card mạng:</strong> linh kiện vừa vào vừa ra, nối máy với mạng dây hoặc Wi-Fi: cầu nối sang Bài 4.</li>
+              <li>Hàm <code>vuln_func</code> cấp phát 16 byte trên stack cho mảng <code>buffer</code>.</li>
+              <li>Nếu người dùng nhập vào 32 ký tự <code>'A'</code> (mã Hex <code>0x41</code>): 16 byte đầu tiên sẽ lấp đầy <code>buffer</code>; 8 byte tiếp theo sẽ ghi đè lên <code>Saved %rbp</code>; và 8 byte cuối cùng sẽ <strong>ghi đè trực tiếp lên Return Address</strong> thành chuỗi <code>0x4141414141414141</code>.</li>
+              <li>Khi hàm kết thúc, CPU thực thi lệnh hợp ngữ <code>ret</code> (tương đương với <code>pop %rip</code>). CPU lấy giá trị tại ô nhớ Return Address nạp vào thanh ghi con trỏ lệnh <code>%rip</code>.</li>
+              <li>Kết quả: Thay vì quay về hàm cha, CPU cố gắng nạp lệnh tại địa chỉ <code>0x4141414141414141</code>, gây ra lỗi vi phạm bảo vệ bộ nhớ <strong>Segmentation Fault</strong> (nếu địa chỉ không hợp lệ) hoặc nhảy vào thực thi <strong>Shellcode độc hại</strong> mà hacker đã bố trí sẵn trong bộ nhớ!</li>
             </ul>
 
-            <h4>Một chương trình chạy trên máy như thế nào?</h4>
-            <p>Khi bạn nhấp đúp vào một chương trình, chuỗi việc sau diễn ra:</p>
-            <ol>
-              <li>File chương trình (mã máy: dãy số 0/1 mà CPU hiểu trực tiếp) đang nằm yên trên <strong>ổ đĩa</strong>.</li>
-              <li><strong>Hệ điều hành</strong> chép mã máy đó từ ổ đĩa vào <strong>RAM</strong>, cấp cho nó một vùng nhớ riêng và các thanh ghi ban đầu.</li>
-              <li>CPU bắt đầu vòng Nạp → Giải mã → Thực thi từ lệnh đầu tiên, chạy xuyên suốt các lệnh: tính toán trong thanh ghi, đọc/ghi dữ liệu ở RAM, thỉnh thoảng nhờ hệ điều hành đọc file, in ra màn hình, gửi mạng.</li>
-              <li>Chương trình chạy xong (hoặc bị tắt), hệ điều hành thu hồi vùng RAM đó để cấp cho chương trình khác.</li>
-            </ol>
-            <p>Nói gọn: <strong>ổ đĩa là nơi chương trình “sống” khi tắt máy, RAM là nơi nó “làm việc” khi chạy, thanh ghi là nơi từng phép tính cụ thể diễn ra, còn CPU là người làm việc.</strong> Trong vùng RAM được cấp, chương trình tổ chức dữ liệu chủ yếu ở hai nơi: stack và heap: phần quan trọng nhất của bài này.</p>
+            <h4>3. Phòng thí nghiệm Mô phỏng Ngăn xếp (Interactive Stack Simulator)</h4>
+            <p>Trải nghiệm trực tiếp cơ chế hoạt động của thanh ghi đỉnh stack và cấu trúc khung hàm bên dưới. Bấm <strong>Gọi hàm</strong> để đẩy khung hàm mới lên stack, bấm <strong>Push</strong> để đưa dữ liệu vào, <strong>Pop</strong> để rút dữ liệu ra và quan sát hiện tượng tràn stack (Stack Overflow):</p>
 
-          </div>
-
-          <div class="card">
-            <h3>Stack và heap: chương trình tổ chức dữ liệu trong RAM như thế nào?</h3>
-            <p>Đây là phần sâu nhất của bài, và cũng là phần dân bảo mật dùng nhiều nhất. Khi một chương trình chạy, vùng RAM được cấp cho nó không phải một bãi trống lộn xộn: dữ liệu được tổ chức chủ yếu ở hai khu vực có cách vận hành trái ngược nhau: stack và heap.</p>
-            <h4>Stack (ngăn xếp): chồng đĩa tự dọn, vào sau ra trước</h4>
-            <p><strong class="k">Stack</strong> là một vùng trong RAM hoạt động như một chồng đĩa: chỉ đặt thêm lên đỉnh (<em>push</em>) và lấy ra từ đỉnh (<em>pop</em>): phần tử vào sau cùng thì ra đầu tiên, gọi là <strong>LIFO</strong> (Last In, First Out). Mỗi khi chương trình <em>gọi một hàm</em>, nó đẩy lên stack một “khung” (stack frame) chứa: các biến cục bộ của hàm đó, và <strong>địa chỉ quay về</strong>: địa chỉ lệnh phải chạy tiếp sau khi hàm xong. Hàm chạy xong, khung của nó được lấy ra khỏi stack, CPU nhảy về địa chỉ quay về và tiếp tục. Hàm gọi hàm khác thì khung cứ thế chồng lên nhau, lồng nhau bao nhiêu tầng cũng được.</p>
-            <p>Vì sao dân bảo mật ám ảnh với stack? Vì <strong>địa chỉ quay về nằm ngay trên stack, cạnh các biến cục bộ</strong>. Nếu một hàm chép dữ liệu vào biến cục bộ mà không kiểm tra độ dài, dữ liệu thừa sẽ tràn qua và <em>ghi đè lên địa chỉ quay về</em>: khi hàm kết thúc, CPU sẽ “quay về” một địa chỉ do kẻ tấn công chọn. Đó chính là lỗ hổng <strong>tràn bộ đệm trên stack (stack buffer overflow)</strong> kinh điển mà bạn sẽ học sâu ở Phần 4. Ngay từ bây giờ, hãy nhớ hình ảnh: <em>stack là nơi vừa chứa dữ liệu, vừa chứa “đường về” của chương trình</em>.</p>
-
-            <h4>Heap (vùng nhớ động): kho thuê theo yêu cầu</h4>
-            <p>Không phải dữ liệu nào cũng biết trước kích thước và tuổi thọ như biến cục bộ. Khi chương trình cần một vùng nhớ có kích thước chỉ biết lúc chạy (ví dụ nội dung file người dùng vừa mở) và cần nó sống lâu hơn một hàm, nó xin hệ thống cấp phát ở <strong class="k">heap</strong>: lập trình viên quen thuộc qua các lệnh như <code class="inline">malloc</code> trong C hay <code class="inline">new</code> trong nhiều ngôn ngữ. Khác stack ở ba điểm cốt lõi:</p>
-            <div class="table-scroll">
-            <table>
-              <tr><th>Tiêu chí</th><th>Stack</th><th>Heap</th></tr>
-              <tr><td>Cấp phát</td><td>Tự động khi gọi hàm, tự thu hồi khi hàm xong</td><td>Chương trình chủ động xin và phải chủ động trả (hoặc nhờ cơ chế dọn rác)</td></tr>
-              <tr><td>Tốc độ</td><td>Rất nhanh: chỉ dịch chuyển con trỏ đỉnh stack</td><td>Chậm hơn: phải tìm vùng trống vừa kích thước</td></tr>
-              <tr><td>Lỗi kinh điển</td><td>Tràn bộ đệm ghi đè địa chỉ quay về; đệ quy quá sâu làm tràn stack</td><td>Quên trả nhớ gây rò rỉ (memory leak); dùng lại vùng đã trả (use-after-free)</td></tr>
-            </table>
-            </div>
-            <div class="callout info">
-              <span class="ct">Tóm lại những ý phải nhớ của Bài 2</span>
-              <p><strong>1)</strong> Máy tính gồm hai lớp: phần cứng (chạm được) và phần mềm (các chỉ dẫn ra lệnh cho phần cứng). Thiết bị vào/ra là phần cứng ở vòng ngoài, phân loại theo chiều dữ liệu: vào = đưa dữ liệu vào máy, ra = trả kết quả ra. <strong>2)</strong> Mọi việc máy làm đều theo chu trình Nhập → Xử lý → Lưu trữ → Xuất. <strong>3)</strong> CPU chỉ lặp vòng Nạp  đến  Giải mã  đến  Thực thi và không phân biệt lệnh với dữ liệu. <strong>4)</strong> Thanh ghi là bộ nhớ siêu nhanh trong CPU; RIP giữ địa chỉ lệnh tiếp theo, RSP trỏ đỉnh stack. Bộ nhớ xếp tầng: thanh ghi → cache → RAM (tạm, mất khi tắt điện) → ổ đĩa (lâu dài). <strong>5)</strong> Chương trình chạy từ RAM, không chạy trực tiếp từ ổ đĩa. <strong>6)</strong> Stack chứa biến cục bộ + địa chỉ quay về theo kiểu LIFO; heap là vùng cấp phát động do chương trình tự quản lý. Hiểu các ý này, Bài 3 (Hệ điều hành) và phần khai thác bộ nhớ ở Phần 4 sẽ nhẹ đi rất nhiều.</p>
-            </div>
-          </div>
-
-          <div class="tool" id="stackTool">
-            <h4>Mô phỏng stack: bấm thử để thấy LIFO và khung hàm</h4>
-            <p class="muted small">Khung ở dưới là ngăn xếp trong RAM, đỉnh stack ở trên cùng. Thử bấm <strong>Gọi hàm</strong> vài lần để thấy các khung chồng lên nhau, rồi bấm <strong>Hàm trả về</strong> để thấy khung trên cùng biến mất và CPU nhảy về đúng địa chỉ đã lưu. Đẩy quá 8 ô sẽ gây <em>tràn stack</em>: đúng hiện tượng xảy ra khi đệ quy vô hạn.</p>
-            <div class="stack-layout">
-              <div>
-                <div class="stack-slots" id="stackSlots" aria-live="polite"></div>
-                <p class="stack-cap">▲ đỉnh stack (RSP trỏ vào đây): ô mới luôn vào và ra ở phía trên</p>
-              </div>
-              <div>
-                <div class="stack-btns">
-                  <button class="primary-btn" type="button" id="stackCall">Gọi hàm</button>
-                  <button class="ghost-btn" type="button" id="stackPush">Push một giá trị</button>
-                  <button class="ghost-btn" type="button" id="stackPop">Pop</button>
-                  <button class="ghost-btn" type="button" id="stackReturn">Hàm trả về (ret)</button>
-                  <button class="ghost-btn" type="button" id="stackReset">Làm lại từ đầu</button>
+            <div class="tool">
+              <h4>Mô phỏng Hoạt động của Call Stack &amp; Khung hàm</h4>
+              <div class="stack-layout">
+                <div>
+                  <div class="stack-slots" id="stackSlots"></div>
+                  <div class="stack-cap">← Đáy ngăn xếp (%rbp) &nbsp;•&nbsp; Đỉnh ngăn xếp (%rsp) →</div>
                 </div>
-                <div class="stack-log" id="stackLog">Stack đang rỗng. Bấm “Gọi hàm” để bắt đầu: chương trình chính (main) sẽ được gọi đầu tiên.</div>
+                <div>
+                  <div class="stack-btns">
+                    <button class="btn btn--primary" id="stackCall" type="button">Gọi hàm (Call Frame)</button>
+                    <button class="btn" id="stackPush" type="button">Push biến cục bộ</button>
+                    <button class="btn" id="stackPop" type="button">Pop đỉnh stack</button>
+                    <button class="btn" id="stackReturn" type="button">Hàm trả về (Ret)</button>
+                    <button class="ghost-btn" id="stackReset" type="button">Reset Stack</button>
+                  </div>
+                  <div class="stack-log" id="stackLog">Ngăn xếp đang ở trạng thái rỗng. Bấm "Gọi hàm (Call Frame)" để bắt đầu phiên thực thi của một hàm mới.</div>
+                </div>
               </div>
             </div>
           </div>
 
+          <!-- BÀI TẬP THỰC HÀNH -->
           <div class="ex" data-exercise="ex-2">
-            <div class="ex-head"><h4>Bài tập 2.1: Chơi với mô phỏng stack tới khi “ngộ” ra LIFO</h4><span class="chip time">15 phút</span><span class="chip">Tương tác</span></div>
+            <div class="ex-head"><h4>Bài tập 2.1: Phân tích cơ chế LIFO và Frame Pointer Hijacking trên mô phỏng stack</h4><span class="chip time">15 phút</span><span class="chip">Thực nghiệm</span></div>
             <ol>
-              <li>Bấm <strong>Gọi hàm</strong> 3 lần liên tiếp. Ghi lại thứ tự các khung xuất hiện, và khung nào nằm trên đỉnh.</li>
-              <li>Bấm <strong>Hàm trả về</strong> một lần: khung nào biến mất? Có phải luôn là khung vào sau nhất không?</li>
-              <li>Push liên tục cho tới khi tràn stack. Tự giải thích bằng lời của bạn: vì sao đệ quy không có điểm dừng lại làm chương trình sập đúng kiểu này?</li>
+              <li>Bấm nút <strong>Gọi hàm</strong> 3 lần liên tiếp để nạp 3 khung hàm (ví dụ <code>main()</code> → <code>dangNhap()</code> → <code>kiemTraMatKhau()</code>). Ghi nhận cách con trỏ đỉnh stack di chuyển.</li>
+              <li>Quan sát vị trí của ô màu vàng <strong>↩ địa chỉ quay về</strong>: nó nằm ở đâu so với các biến cục bộ trong cùng một khung hàm?</li>
+              <li>Bấm <strong>Push biến cục bộ</strong> liên tục cho đến khi xuất hiện thông báo <strong>TRÀN STACK (Stack Overflow)</strong>. Trong lập trình thực tế, lỗi đệ quy vô hạn (Infinite Recursion) dẫn đến hậu quả gì cho bộ nhớ?</li>
+              <li>Bấm <strong>Hàm trả về (Ret)</strong> và giải thích tại sao nguyên lý LIFO bắt buộc hàm con phải kết thúc hoàn toàn trước khi hàm cha có thể tiếp tục.</li>
             </ol>
             <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
           </div>
 
           <div class="ex" data-exercise="ex-3">
-            <div class="ex-head"><h4>Bài tập 2.2: Phân loại thiết bị quanh bạn &amp; vẽ hành trình một chương trình</h4><span class="chip time">15 phút</span><span class="chip">Tư duy</span></div>
+            <div class="ex-head"><h4>Bài tập 2.2: Phân loại I/O và Lần dấu vết thực thi chương trình</h4><span class="chip time">15 phút</span><span class="chip">Phân tích</span></div>
             <ol>
-              <li>Liệt kê 8 thiết bị bạn đang dùng hoặc nhìn thấy quanh mình (ví dụ: bàn phím, màn hình, tai nghe, điện thoại, máy in…). Với mỗi thiết bị, ghi rõ: nó là phần cứng hay phần mềm? Nếu là phần cứng thì thuộc thiết bị vào, thiết bị ra, cả hai, hay linh kiện bên trong hộp máy? Đối chiếu với Hình 1 và bảng phân loại trong bài.</li>
-              <li>Lấy một chương trình bạn dùng hằng ngày (ví dụ trình duyệt). Vẽ sơ đồ 4 hộp: Ổ đĩa → RAM → Thanh ghi → CPU, ghi cạnh mỗi mũi tên dữ liệu gì đang di chuyển (mã máy, dữ liệu đang tính, kết quả…).</li>
-              <li>Tự trả lời: khi bạn tắt máy đột ngột, dữ liệu chưa lưu trong RAM đi đâu? Vì sao ổ đĩa thì còn nguyên?</li>
+              <li>Lập danh mục 6 linh kiện/thiết bị trong phòng làm việc của bạn (Bàn phím, Màn hình, Tai nghe Bluetooth, Card mạng Wi-Fi, Webcam, Ổ SSD gắn ngoài). Phân định chính xác thiết bị nào là Input, Output hoặc Bidirectional I/O.</li>
+              <li>Vẽ lại hành trình từng bước của một lệnh nén file bằng terminal: từ khoảnh khắc bạn nhấn phím Enter trên bàn phím, CPU tiếp nhận ngắt, OS nạp chương trình nén từ ổ đĩa vào RAM, đến khi CPU tính toán trong ALU và ghi file kết quả trở lại ổ đĩa.</li>
             </ol>
             <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
           </div>
 
           <div class="ex" data-exercise="ex-4">
-            <div class="ex-head"><h4>Bài tập 2.3: Phân biệt stack và heap qua ví dụ thật</h4><span class="chip time">20 phút</span><span class="chip">Tư duy</span></div>
+            <div class="ex-head"><h4>Bài tập 2.3: Đánh giá kiến trúc: Khi nào dùng Stack, khi nào dùng Heap?</h4><span class="chip time">20 phút</span><span class="chip">Tư duy hệ thống</span></div>
             <ol>
-              <li>Cho 3 tình huống: (a) biến đếm vòng lặp trong một hàm nhỏ; (b) nội dung một file 200 MB người dùng vừa mở; (c) địa chỉ quay về của hàm đang chạy. Mỗi thứ thuộc stack hay heap? Vì sao?</li>
-              <li>Tìm hiểu thêm (đọc tài liệu hoặc hỏi lại bài học): lỗi “use-after-free” xảy ra ở vùng nào, và vì sao nó nguy hiểm không kém tràn stack?</li>
-              <li>Ghi đáp án vào file ghi chú học tập của bạn để Phần 4 đối chiếu lại.</li>
+              <li>Một kỹ sư an toàn phần mềm đang xem xét 3 biến:
+                <ul>
+                  <li>Biến số nguyên đếm vòng lặp <code>int i = 0;</code> tồn tại trong 1 micro-giây.</li>
+                  <li>Một mảng đệm chứa gói tin mạng kích thước 1500 byte nhận về từ socket.</li>
+                  <li>Một cấu trúc dữ liệu bảng băm (Hash Table) chứa 500.000 tài khoản người dùng duy trì suốt thời gian máy chủ vận hành.</li>
+                </ul>
+              </li>
+              <li>Hãy chỉ định biến nào nên nằm ở Stack, biến nào bắt buộc phải nằm ở Heap và giải thích lý do dựa trên thời gian tồn tại và rủi ro cạn kiệt bộ nhớ.</li>
             </ol>
             <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
           </div>
 
+          <!-- QUIZ BÀI 2 -->
           <div class="quiz" data-quiz="kientruc">
-            <h3>Quiz Bài 2: Kiến trúc máy tính</h3>
-            <p class="muted small">8 câu, Đạt từ 80% (ít nhất 6/8) là qua.</p>
+            <h3>Quiz Bài 2: Đánh giá Năng lực Kiến trúc Máy tính &amp; An toàn Hệ thống</h3>
+            <p class="muted small">8 câu hỏi chuẩn mực kiểm tra độ thấu triệt về phần cứng, vi kiến trúc và quản lý bộ nhớ. Đạt từ 80% (ít nhất 7/8 câu) để hoàn tất bài học.</p>
             <div class="quiz-body"></div>
             <div class="quiz-foot">
-              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="primary-btn" type="button" data-submit>Nộp bài thi</button>
               <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
               <span class="score-msg" data-score></span>
             </div>
           </div>
-          <p class="muted small" style="margin-block-start:14px">Tham khảo thêm: bài giảng Kiến trúc máy tính (IT3030), ĐH Bách Khoa Hà Nội: <a href="https://youtu.be/GnyqMJsZCRU" target="_blank" rel="noopener">xem trên YouTube</a>. Kiến thức trong bài này đã được tổng hợp và viết lại theo mạch học của lộ trình.</p>
         </section>
+
         <nav class="lesson-pager" aria-label="Chuyển bài học">
-          <a class="pager-link prev" href="./bai-1.html"><span>← Bài trước (01)</span><b>Pháp lý & đạo đức</b></a>
+          <a class="pager-link prev" href="./bai-1.html"><span>← Bài trước (01)</span><b>Pháp lý &amp; đạo đức</b></a>
           <a class="pager-link next" href="./bai-3.html"><span>Tiếp theo (03) →</span><b>Hệ điều hành</b></a>
         </nav>
       </main>
@@ -539,7 +446,7 @@ Tck  = độ dài một chu kỳ xung nhịp = 1 / tốc độ xung nhịp</pre>
       <div class="container footer-inner">
         <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
         <div class="footer-meta">
-          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung phục vụ nghiên cứu khoa học máy tính và kiểm thử xâm nhập hợp pháp.</p>
           <div class="footer-links">
             <a href="./index.html">Trang chủ</a>
             <a href="./bai-1.html">Bài 1</a>
