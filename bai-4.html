@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Hành trình một request HTTPS, DNS, TCP/UDP, cổng dịch vụ quan trọng và máy tính Subnet." />
+    <link rel="icon" href="data:," />
+    <title>Bài 04: Mạng máy tính cốt lõi — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" class="active" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 04: Mạng máy tính cốt lõi</span>
+        </div>
+        <section class="module" id="bai-4">
+          <div class="mod-head">
+            <div>
+              <h2>Mạng máy tính cốt lõi cho bảo mật</h2>
+              <p class="mod-sub">Mọi kỹ thuật tấn công và phòng thủ đều diễn ra trên đường đi của gói tin. Hiểu được đường đi đó, bạn hiểu được nửa nghề.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Một request đi từ trình duyệt tới server như thế nào?</h3>
+            <p>Khi bạn gõ <code class="inline">https://play.edensoft.net</code> và bấm Enter, có 5 việc xảy ra nối tiếp nhau. Bấm từng bước để xem chi tiết: chuỗi này là “xương sống” bạn sẽ dùng lại ở mọi phần sau.</p>
+            <div class="journey" id="journeyBtns">
+              <button class="jstep active" type="button" data-step="0"><span class="jn">Bước 1</span>Phân giải DNS</button>
+              <button class="jstep" type="button" data-step="1"><span class="jn">Bước 2</span>Bắt tay TCP</button>
+              <button class="jstep" type="button" data-step="2"><span class="jn">Bước 3</span>Bắt tay TLS</button>
+              <button class="jstep" type="button" data-step="3"><span class="jn">Bước 4</span>Gửi HTTP request</button>
+              <button class="jstep" type="button" data-step="4"><span class="jn">Bước 5</span>Nhận response</button>
+            </div>
+            <div class="journey-desc" id="journeyDesc"></div>
+
+            <h4>Máy chủ DNS là gì? Giải thích từ số 0: coi như bạn chưa biết gì về mạng</h4>
+            <p>Bước 1 ở trên nói gọn một câu: “hỏi máy chủ DNS ở cổng 53”. Câu đó giấu tới ba thứ mà người mới chưa hề được giải thích: <em>máy chủ là gì, DNS là gì, và cổng là gì</em>. Ta gỡ từng thứ một, từ đời thường trước.</p>
+
+            <p><strong>Vấn đề gốc rễ: máy tính không làm việc bằng tên, chỉ bằng số.</strong> Khi bạn gõ <code class="inline">play.edensoft.net</code>, đó là cái <em>tên</em> cho con người dễ nhớ. Nhưng để gửi dữ liệu tới đúng máy, máy tính của bạn bắt buộc phải có <em>địa chỉ IP</em> của máy đó: một dãy số kiểu <code class="inline">103.x.x.x</code>. Giống hệt điện thoại: bạn nhớ tên “Mẹ” trong danh bạ, nhưng để gọi được, điện thoại vẫn phải quay đúng <em>số điện thoại</em> của mẹ bạn. Tên là cho người, số là cho máy.</p>
+            <p>Vậy ai là người “dịch” từ tên sang số? Đó chính là <strong class="k">DNS</strong>: viết tắt của <em>Domain Name System</em>, dịch nôm na là “hệ thống phân giải tên miền”. Còn <strong>máy chủ DNS</strong> (DNS server) là chiếc máy tính cụ thể đang làm công việc dịch đó.</p>
+
+            <p><strong>“Máy chủ” không phải thứ gì thần bí.</strong> Máy chủ (server) cũng chỉ là một máy tính bình thường: có CPU, RAM, ổ cứng như máy của bạn. Khác biệt nằm ở ba điểm: (1) nó chạy một <em>phần mềm chuyên chờ người khác hỏi</em> (ở đây là phần mềm DNS), (2) nó được bật <em>24/7</em> để ai hỏi lúc nào cũng có người trả lời, và (3) nó thường đặt ở nhà cung cấp dịch vụ chứ không nằm trong nhà bạn. “Server” trong tiếng Anh nghĩa gốc là “người phục vụ”: một chiếc máy chuyên ngồi chờ phục vụ yêu cầu của các máy khác, thế thôi.</p>
+
+            <h4>Máy chủ DNS từ đâu mà có? Ai tạo ra nó, ai đang nuôi nó?</h4>
+            <p>Máy chủ DNS không tự mọc ra và cũng không phải một chiếc máy duy nhất của cả thế giới. Nó là do <strong>con người và các tổ chức dựng lên</strong>: người ta mua một máy tính (hoặc thuê máy trên trung tâm dữ liệu), cài phần mềm DNS lên đó, cắm mạng cho nó, rồi công bố địa chỉ IP của nó cho mọi người biết để mà hỏi. Ai dựng thì người đó trả tiền điện, tiền mạng, tiền bảo trì. Cụ thể, bạn đang dùng máy chủ DNS của một trong các bên sau: mà không hề hay biết:</p>
+            <ul>
+              <li><strong>Router Wi-Fi trong nhà bạn:</strong> phần lớn router tự đóng vai “DNS trung gian”: máy bạn hỏi router (thường ở địa chỉ <code class="inline">192.168.1.1</code>), router hỏi tiếp ra ngoài rồi trả kết quả về cho bạn.</li>
+              <li><strong>Nhà mạng (ISP)</strong> như Viettel, VNPT, FPT: khi bạn lắp Internet, nhà mạng tự gán cho bạn một máy chủ DNS của họ. Đây là lựa chọn mặc định của hầu hết mọi người.</li>
+              <li><strong>Các công ty công nghệ lớn:</strong> Google vận hành DNS công cộng ở địa chỉ <code class="inline">8.8.8.8</code>, Cloudflare ở <code class="inline">1.1.1.1</code>. Họ dựng sẵn cho bất kỳ ai trên thế giới dùng miễn phí: bạn chỉ việc đổi cài đặt là chuyển sang hỏi họ thay vì hỏi nhà mạng.</li>
+              <li><strong>Công ty/trường học của bạn:</strong> nhiều nơi tự dựng DNS nội bộ để quản lý máy trong mạng của họ.</li>
+            </ul>
+            <p><strong>Máy của bạn biết địa chỉ máy chủ DNS bằng cách nào?</strong> Ngay khi bạn kết nối Wi-Fi, router dùng một cơ chế tên là DHCP để “phát” cho máy bạn một bộ thông tin: địa chỉ IP của chính bạn, đường ra Internet, <em>và địa chỉ máy chủ DNS phải hỏi</em>. Tất cả diễn ra tự động trong chưa đầy một giây: đó là lý do bạn chưa bao giờ phải gõ địa chỉ DNS mà web vẫn chạy. Bạn cũng đổi được địa chỉ này bằng tay trong phần cài đặt Wi-Fi/mạng (Bài tập 4.2 sẽ cho bạn tự nhìn thấy nó).</p>
+
+            <p><strong>Một điều dễ gây hiểu lầm: không có một máy chủ DNS nào chứa hết mọi tên miền.</strong> Hệ thống DNS là một “dây chuyền hỏi hộ” gồm nhiều tầng. Khi bạn hỏi <code class="inline">play.edensoft.net</code> mà máy chủ DNS của nhà mạng chưa biết, nó sẽ hỏi tiếp lên tầng trên: trước hết hỏi nhóm máy chủ gốc (root) “đuôi <code class="inline">.net</code> thì hỏi ai?”, rồi hỏi máy chủ quản lý đuôi <code class="inline">.net</code> “<code class="inline">edensoft.net</code> thì hỏi ai?”, cuối cùng hỏi đúng máy chủ do edensoft (hoặc nơi họ thuê đặt tên miền) chỉ định: máy này gọi là <em>máy chủ DNS có thẩm quyền</em> (authoritative) vì chỉ nó mới có đáp án gốc cho tên miền đó. Kết quả sau đó được <em>lưu tạm (cache)</em> ở các tầng dưới, nên lần hỏi sau gần như có đáp án ngay. Bạn chỉ thấy một câu hỏi  đến  một câu trả lời, nhưng phía sau là cả một dây chuyền như vậy.</p>
+
+            <h4>Cổng (port) là gì: và vì sao DNS lại là cổng 53?</h4>
+            <p>Quay lại phép so sánh địa chỉ nhà: <strong>địa chỉ IP là địa chỉ của cả toà nhà, còn cổng là số phòng trong toà nhà đó.</strong> Một máy tính chạy <em>đồng thời rất nhiều dịch vụ</em>: vừa là web server, vừa nhận đăng nhập từ xa, vừa trả lời DNS… Nếu dữ liệu chỉ ghi địa chỉ IP (toà nhà) mà không ghi cổng (số phòng), máy nhận sẽ không biết phải đưa gói tin cho dịch vụ nào. Vì vậy mỗi gói tin đều ghi rõ: <em>tới IP này, cổng này</em>.</p>
+            <p>Mỗi máy có 65.535 cổng, đánh số từ 0 đến 65.535. Các cổng từ 0 đến 1023 gọi là <strong>cổng phổ biến (well-known ports)</strong>: được dành riêng cho các dịch vụ chuẩn của Internet. Cơ quan quản lý việc này tên là <strong>IANA</strong> (Internet Assigned Numbers Authority): họ giữ một “sổ đăng ký” chung, ghi dịch vụ nào được gán số cổng nào, để cả thế giới dùng thống nhất.</p>
+            <p><strong>Vậy vì sao DNS được số 53 mà không phải số khác?</strong> Câu trả lời thật ra rất “đời”: <em>vì khi DNS ra đời vào đầu những năm 1980, người ta chọn một số còn trống trong sổ đăng ký và ghi DNS vào số 53</em>: cụ thể trong các tài liệu chuẩn RFC 882/883 (năm 1983), sau này là RFC 1034/1035 (năm 1987), do kỹ sư Paul Mockapetris thiết kế. Số 53 <strong>không có phép màu kỹ thuật nào</strong>: nó không nhanh hơn 52 hay 54, không hợp “phong thuỷ” với DNS hơn bất kỳ số nào. Nó chỉ là một <em>quy ước đã được ghi vào sổ và được mọi hệ điều hành, mọi trình duyệt, mọi router trên hành tinh cài sẵn</em>. Cũng giống như số điện thoại khẩn cấp là 113/114/115 ở Việt Nam: các số đó không đặc biệt về mặt vật lý, chúng có giá trị vì <em>mọi người cùng thống nhất như vậy</em>. DNS dùng cả hai “kiểu gửi” ở cùng cổng 53: hỏi đến đáp ngắn gọn thì đi bằng UDP cổng 53, còn khi câu trả lời quá dài hoặc cần đồng bộ dữ liệu giữa các máy chủ DNS thì đi bằng TCP cổng 53.</p>
+
+            <div class="callout info">
+              <span class="ct">Đổi cổng 53 thành cổng khác được không?: Được, nhưng đổi một mình thì “gãy”</span>
+              <p><strong>Về kỹ thuật: hoàn toàn đổi được.</strong> Cổng chỉ là một con số trong cấu hình phần mềm. Người quản trị máy chủ DNS có thể cài cho nó lắng nghe ở cổng 8053, 53535 hay bất kỳ cổng trống nào: máy chủ vẫn trả lời bình thường nếu có ai hỏi đúng cổng đó. Trong lab của chính bạn (Bài 6), bạn đổi thoải mái vì cả “người hỏi” lẫn “người trả lời” đều do bạn điều khiển.</p>
+              <p style="margin-top:8px"><strong>Nhưng trên Internet thật: đổi một mình là hỏng.</strong> Vì mọi máy tính trên thế giới đều được cài sẵn suy nghĩ “hỏi DNS là hỏi cổng 53”. Nếu một máy chủ DNS tự ý chuyển sang cổng 9999 mà không báo trước cho cả thế giới (điều không thể làm được), thì không ai hỏi tới đúng chỗ nữa: tên miền coi như “mất tích” dù máy chủ vẫn đang chạy. Đổi cổng cũng giống như một cửa hàng tự ý đổi số điện thoại mà không thông báo: cửa hàng vẫn mở, chỉ là không khách nào gọi được.</p>
+              <p style="margin-top:8px"><strong>Bằng chứng là người ta đã từng “đổi” thành công: khi cả hai phía cùng đổi theo một chuẩn mới:</strong> DNS mã hoá qua HTTPS (gọi là DoH) chạy ở cổng 443: cổng của web; DNS mã hoá qua TLS (DoT) chạy ở cổng 853; còn DNS trong mạng nội bộ nhà bạn (mDNS) chạy ở cổng 5353. Các chuẩn này hoạt động được vì trình duyệt và máy chủ <em>cùng thống nhất trước</em> là sẽ nói chuyện ở cổng mới. Bài học rút ra: <strong>cổng là quy ước giữa người hỏi và người trả lời: quy ước chỉ đổi được khi cả hai phía cùng đổi.</strong></p>
+            </div>
+            <p>Tóm lại ba ý phải nhớ: <strong class="k">máy chủ DNS là một máy tính thật do nhà mạng, router hoặc các công ty như Google/Cloudflare dựng lên để dịch tên miền thành địa chỉ IP; cổng 53 chỉ là số phòng đã được IANA ghi sổ cho dịch vụ DNS từ những năm 1980; và cổng đó đổi được về kỹ thuật, nhưng trên Internet không ai tự ý đổi vì cả thế giới đang mặc định hỏi ở cổng 53.</strong></p>
+
+            <h4>Địa chỉ IP, cổng (port) và giao thức: ba khái niệm phải thuộc</h4>
+            <ul>
+              <li><strong>Địa chỉ IP</strong> xác định một máy trên mạng (ví dụ <code class="inline">192.168.1.10</code> trong nhà bạn, hoặc một IP công cộng trên Internet). Hãy hình dung nó như địa chỉ nhà.</li>
+              <li><strong>Cổng (port)</strong> xác định một <em>dịch vụ</em> trên máy đó: như số phòng trong toà nhà. Một máy có 65.535 cổng; mỗi dịch vụ lắng nghe ở một cổng.</li>
+              <li><strong>Giao thức (protocol)</strong> là “ngôn ngữ” hai bên dùng để nói chuyện: HTTP cho web, DNS cho phân giải tên miền, SSH cho điều khiển máy từ xa…</li>
+            </ul>
+            <div class="table-scroll">
+            <table>
+              <tr><th class="mono">Cổng</th><th>Dịch vụ</th><th>Ý nghĩa với bảo mật</th></tr>
+              <tr><td class="mono">53</td><td>DNS</td><td>Phân giải tên miền; bị lợi dụng để tuồn dữ liệu (DNS tunneling)</td></tr>
+              <tr><td class="mono">80</td><td>HTTP</td><td>Web không mã hoá: dữ liệu đọc được trên đường truyền</td></tr>
+              <tr><td class="mono">443</td><td>HTTPS</td><td>Web có mã hoá TLS: chuẩn hiện nay</td></tr>
+              <tr><td class="mono">22</td><td>SSH</td><td>Đăng nhập quản trị máy từ xa; mục tiêu dò mật khẩu phổ biến</td></tr>
+              <tr><td class="mono">3389</td><td>RDP</td><td>Điều khiển Windows từ xa; cổng hay bị quét nhất trên Internet</td></tr>
+              <tr><td class="mono">3306</td><td>MySQL</td><td>Cơ sở dữ liệu: cổng này lộ ra Internet là dấu hiệu cấu hình nguy hiểm</td></tr>
+            </table>
+            </div>
+            <p>Đây chính là lý do bước đầu tiên của mọi cuộc kiểm thử là <strong class="k">quét cổng</strong>: biết máy đích mở cổng nào thì biết nó đang chạy dịch vụ gì, và dịch vụ đó có lỗ hổng gì đã được công bố. Phần 4 sẽ thực hành quét bằng Nmap: trong lab của bạn.</p>
+
+            <h4>Địa chỉ IP được quản lý thế nào? Ai cấp, làm sao không bị trùng, có thay đổi không?</h4>
+            <p>Câu “mỗi máy trên mạng có 1 địa chỉ IP” là câu nói gọn cho người mới: đúng về ý chính (mỗi máy cần một địa chỉ để nhận dữ liệu), nhưng nó giấu bốn câu hỏi rất đáng hỏi: <em>ai là người cấp số đó, ai giữ sổ để không cấp trùng, và số đó có cố định mãi không?</em> Ta gỡ từng câu một. Trước hết, nói rõ thêm một chút cho chính xác: một chiếc máy có thể có <strong>nhiều địa chỉ IP cùng lúc</strong>: ví dụ Mac mini của bạn vừa cắm dây mạng vừa bắt Wi-Fi thì có 2 địa chỉ; và ngược lại, <strong>nhiều máy có thể cùng “ra Internet” dưới một địa chỉ IP công cộng duy nhất</strong> của cả nhà bạn. Bạn sẽ thấy vì sao ở mục NAT bên dưới.</p>
+
+            <p><strong>Địa chỉ IP trông như thế nào và có bao nhiêu?</strong> Dạng phổ biến hiện nay là IPv4: 4 con số cách nhau bằng dấu chấm, mỗi số từ 0 đến 255, ví dụ <code class="inline">192.168.1.10</code>. Về bản chất đó là một số nhị phân 32 bit, nên toàn thế giới có khoảng <strong>4,3 tỉ</strong> địa chỉ IPv4: nghe nhiều nhưng đã <em>cạn</em> từ lâu vì số thiết bị còn nhiều hơn. Vì vậy người ta đã tạo ra IPv6 với địa chỉ dài hơn rất nhiều (dạng <code class="inline">2001:db8::1</code>), số lượng lớn tới mức thực tế không lo hết. Cả hai đang chạy song song; trong Phần 1 này, bạn cứ nắm chắc IPv4 trước.</p>
+
+            <p><strong>IP công cộng được quản lý theo một “cây phân cấp”: giống sổ đỏ chia đất.</strong> Không ai tự ý nghĩ ra một IP công cộng rồi dùng, vì như vậy chắc chắn sẽ trùng với người khác. Hệ thống cấp phát đi từ trên xuống như sau:</p>
+            <ul>
+              <li><strong>Tầng cao nhất: IANA/ICANN:</strong> tổ chức IANA (bạn đã gặp ở phần cổng 53: họ quản lý cả sổ cổng lẫn sổ IP) chia toàn bộ kho địa chỉ IP công cộng thành các <em>khối lớn</em> và giao cho 5 tổ chức quản lý theo khu vực địa lý trên thế giới.</li>
+              <li><strong>Tầng khu vực: RIR:</strong> khu vực châu Á  đến  Thái Bình Dương (có Việt Nam) do tổ chức <strong>APNIC</strong> quản lý. APNIC nhận khối lớn từ IANA rồi chia nhỏ tiếp cho các nhà mạng và tổ chức lớn trong khu vực.</li>
+              <li><strong>Tầng nhà mạng: ISP:</strong> Viettel, VNPT, FPT… nhận các khối IP từ APNIC và <em>ghi sổ đứng tên mình</em>. Khi bạn lắp Internet, nhà mạng cấp cho đường truyền nhà bạn <strong>một địa chỉ IP công cộng</strong> lấy từ kho của họ.</li>
+              <li><strong>Tầng cuối: nhà bạn:</strong> router nhận IP công cộng đó, rồi tự chia tiếp các địa chỉ nội bộ cho từng thiết bị trong nhà (mục dưới đây).</li>
+            </ul>
+            <p>Điểm mấu chốt của cây phân cấp này: <strong>mỗi khối IP chỉ được giao cho đúng một nơi, và nơi nhận lại chia thành các khối con không chồng lên nhau</strong>. Giống như đất được chia theo tỉnh → huyện → xã → từng thửa, không thửa nào bị ghi cho hai chủ. Đó là cơ chế đảm bảo <em>trên toàn Internet, không có hai mạng khác nhau cùng giữ một IP công cộng</em>: không phải nhờ ai “canh” từng máy, mà nhờ cách chia sổ ngay từ đầu.</p>
+
+            <p><strong>Trong nhà bạn, ai cấp IP cho điện thoại, laptop, Mac mini?: Router, bằng cơ chế DHCP.</strong> Địa chỉ kiểu <code class="inline">192.168.1.x</code> gọi là <strong>IP riêng (private IP)</strong>: đây là các dải số được dành riêng cho mạng nội bộ (<code class="inline">192.168.0.0 đến 192.168.255.255</code>, <code class="inline">10.0.0.0 đến 10.255.255.255</code>, <code class="inline">172.16.0.0 đến 172.31.255.255</code>) và <em>được phép trùng giữa các nhà khác nhau</em>: nhà hàng xóm cũng có máy dùng <code class="inline">192.168.1.10</code> y như nhà bạn, và không sao cả, vì các IP này không bao giờ đi ra Internet; chúng chỉ có ý nghĩa bên trong từng mạng nhà. Người quản lý dải số trong nhà bạn là chiếc router, cụ thể là một chức năng trong router tên là <strong class="k">máy chủ DHCP</strong> (DHCP server). Mỗi khi một thiết bị vào Wi-Fi, bốn việc tự động diễn ra trong chưa đầy một giây:</p>
+            <ol>
+              <li>Thiết bị “hét” vào mạng: “Tôi mới vào, ai cấp số cho tôi?” (gói tin <em>Discover</em>).</li>
+              <li>Router trả lời: “Lấy số <code class="inline">192.168.1.10</code> này mà dùng” (gói tin <em>Offer</em>): số này được router chọn trong một <em>kho số cho phép cấp</em> (ví dụ từ .2 đến .254) mà nó chưa cấp cho ai khác.</li>
+              <li>Thiết bị xác nhận: “Tôi nhận số .10 nhé” (gói tin <em>Request</em>).</li>
+              <li>Router ghi vào sổ của nó: “số .10 đã cho thiết bị này thuê, tới thời điểm X thì hết hạn” rồi xác nhận xong (gói tin <em>ACK</em>).</li>
+            </ol>
+            <p>Từ “<strong>thuê</strong>” ở trên là chính xác theo nghĩa đen: IP cấp qua DHCP được gọi là một <em>bản thuê (lease)</em> có thời hạn: thường là vài giờ tới vài ngày tuỳ router cài đặt. Thiết bị ở lại lâu thì bản thuê tự được gia hạn; thiết bị rời mạng và hết hạn thuê, router thu số về kho để cấp cho thiết bị khác. <strong>Chính cuốn sổ thuê này là thứ đảm bảo không trùng trong mạng nhà bạn:</strong> router không bao giờ cấp một số đang nằm trong sổ thuê còn hiệu lực cho thiết bị thứ hai. Bạn có thể tự mở trang quản trị router (thường là <code class="inline">192.168.1.1</code>) để xem tận mắt danh sách các bản thuê DHCP: Bài tập 4.2 là dịp để bạn làm việc đó.</p>
+
+            <p><strong>Vậy nếu ai đó cố tình đặt trùng thì sao?</strong> Bạn hoàn toàn có thể tự gõ tay một địa chỉ IP tĩnh cho máy mình mà không qua DHCP. Nếu bạn gõ đúng số đang được máy khác dùng, hiện tượng gọi là <strong>xung đột IP (IP conflict)</strong> sẽ xảy ra: hai máy cùng “trả lời” khi có dữ liệu gửi tới địa chỉ đó, kết quả là cả hai đều chập chờn, mất mạng lúc được lúc không, và hệ điều hành thường hiện cảnh báo “một máy khác đang dùng địa chỉ IP này”. Tức là: hệ thống không có “phép thuật” chống trùng tuyệt đối ở tầng kỹ thuật: nó tránh trùng bằng <em>quy trình cấp phát có sổ sách</em> (phân cấp ở tầm Internet, DHCP ở tầm mạng nhà), và khi có người làm ngoài quy trình thì hậu quả hiện ra ngay. Người quản trị mạng nghiêm túc khi cần đặt IP tĩnh sẽ đặt ngoài kho DHCP, hoặc ghi “giữ chỗ” (reservation) trong router: luôn dành riêng một số cho đúng một thiết bị (nhận diện bằng địa chỉ MAC của nó).</p>
+
+            <p><strong>Thế còn chuyện cả nhà dùng chung một IP công cộng?: Đó là NAT.</strong> Nhà mạng chỉ cấp cho đường truyền nhà bạn <em>một</em> IP công cộng, nhưng nhà bạn có cả chục thiết bị. Router giải quyết bằng cơ chế <strong>NAT</strong> (dịch địa chỉ): khi điện thoại của bạn gửi dữ liệu ra Internet, router ghi nguồn gửi là IP công cộng của nhà, đồng thời ghi chú trong một bảng theo dõi “gói trả lời của phiên này thì chuyển về cho điện thoại”. Nhìn từ Internet, mọi thiết bị trong nhà bạn đều “mang” cùng một IP công cộng: như một toà nhà chỉ có một địa chỉ đường phố, còn thư từ bên trong được lễ tân phân về từng phòng. Đây cũng là lý do khi bạn tra “IP của tôi là gì” trên web, điện thoại và laptop trong cùng nhà cho ra <em>cùng một kết quả</em>.</p>
+
+            <p><strong>Câu hỏi cuối: địa chỉ IP có thay đổi không?: Có, và đó là mặc định.</strong> Phải tách hai loại:</p>
+            <ul>
+              <li><strong>IP động (dynamic IP)</strong>: loại hầu hết mọi người đang dùng: nhà mạng cấp cho nhà bạn một IP công cộng từ kho của họ theo kiểu thuê, và nó <em>có thể đổi</em> khi router khởi động lại, khi bản thuê hết hạn mà nhà mạng cấp số khác, hoặc khi nhà mạng chủ động thu hồi để cấp cho khách khác (kho IPv4 khan hiếm nên họ phải xoay vòng). IP nội bộ trong nhà cũng vậy: hôm nay điện thoại là <code class="inline">192.168.1.10</code>, tuần sau vào lại Wi-Fi có thể thành <code class="inline">192.168.1.15</code>. IP động tiện cho nhà mạng và đủ tốt cho người dùng thường, vì khi lướt web, bạn là người <em>đi gọi</em> chứ không cần ai gọi tới đúng số của bạn.</li>
+              <li><strong>IP tĩnh (static IP)</strong>: cố định không đổi: dành cho các máy chủ cần được tìm thấy ở một địa chỉ ổn định (web server, mail server, camera/VPN để truy cập từ xa…). Trong mạng nhà, bạn tự đặt IP tĩnh hoặc đặt giữ chỗ DHCP như đã nói ở trên; còn IP công cộng tĩnh thì phải <em>đăng ký/mua thêm từ nhà mạng</em>: gói cước doanh nghiệp thường mới có. Đây cũng là lý do các máy chủ trên Internet thường được gọi bằng <em>tên miền</em> qua DNS (Phần trước) thay vì bắt người dùng nhớ IP: nếu IP phía sau có đổi, chủ máy chủ chỉ cần cập nhật lại bản ghi DNS, còn cái tên thì giữ nguyên.</li>
+            </ul>
+            <div class="callout info">
+              <span class="ct">Tóm lại bốn ý phải nhớ về địa chỉ IP</span>
+              <p><strong>1) Quản lý theo cây phân cấp:</strong> IANA chia khối lớn cho 5 tổ chức khu vực (Việt Nam thuộc APNIC), APNIC chia cho nhà mạng, nhà mạng cấp cho từng đường truyền: mỗi khối chỉ thuộc về một nơi nên IP công cộng không trùng trên toàn Internet. <strong>2) Trong nhà, router cấp IP nội bộ bằng DHCP</strong> theo kiểu cho thuê có thời hạn và có ghi sổ: cuốn sổ đó là thứ chống trùng; cố đặt tay trùng số sẽ gây xung đột IP và cả hai máy cùng mất ổn định. <strong>3) IP nội bộ được phép trùng giữa các nhà</strong> vì không ra khỏi nhà bạn; cả nhà ra Internet chung một IP công cộng nhờ NAT. <strong>4) IP mặc định là động và sẽ thay đổi</strong> (khởi động lại router, hết hạn thuê, nhà mạng cấp lại); muốn cố định phải đặt IP tĩnh hoặc đăng ký với nhà mạng: và đó là lý do máy chủ dùng tên miền DNS thay vì bắt bạn nhớ số.</p>
+            </div>
+
+            <h4>Mô hình TCP/IP 4 lớp: gói tin được “đóng gói” ra sao</h4>
+            <div class="table-scroll">
+            <table>
+              <tr><th>Lớp</th><th>Làm gì</th><th>Ví dụ</th><th>Dữ liệu ở lớp này gọi là</th></tr>
+              <tr><td>Ứng dụng (Application)</td><td>Nội dung thật người dùng trao đổi</td><td class="mono">HTTP, DNS, SMTP</td><td>Message</td></tr>
+              <tr><td>Vận chuyển (Transport)</td><td>Đưa dữ liệu đúng ứng dụng, đảm bảo tin cậy nếu cần</td><td class="mono">TCP, UDP</td><td>Segment / Datagram</td></tr>
+              <tr><td>Mạng (Internet)</td><td>Định tuyến giữa các mạng qua địa chỉ IP</td><td class="mono">IP, ICMP (ping)</td><td>Packet</td></tr>
+              <tr><td>Liên kết (Link)</td><td>Truyền trong cùng một mạng cục bộ qua địa chỉ MAC</td><td class="mono">Ethernet, Wi-Fi</td><td>Frame</td></tr>
+            </table>
+            </div>
+            <p><strong>TCP và UDP khác nhau ở đâu?</strong> TCP bắt tay 3 bước (<code class="inline">SYN → SYN-ACK → ACK</code>), đảm bảo gói tin đến đủ và đúng thứ tự: dùng cho web, email, truyền file. UDP “bắn rồi quên”, không đảm bảo: nhanh hơn, dùng cho DNS, xem video, gọi thoại, game online. Nhiều kỹ thuật quét cổng và tấn công từ chối dịch vụ lợi dụng đúng cơ chế bắt tay TCP này.</p>
+
+            <h4>Subnet: đọc hiểu ký hiệu /24, /16</h4>
+            <p>Địa chỉ IP đi kèm <em>subnet mask</em> để biết phần nào là “tên mạng”, phần nào là “số máy”. Ký hiệu CIDR như <code class="inline">192.168.1.0/24</code> nghĩa là 24 bit đầu là địa chỉ mạng, 8 bit còn lại cho máy trong mạng → có 2<sup>8</sup> − 2 = <strong>254 máy</strong> dùng được (trừ địa chỉ mạng và địa chỉ broadcast). Pentester đọc subnet để biết phạm vi mạng đích lớn cỡ nào trước khi quét. Dùng công cụ dưới đây để tự tính và kiểm chứng.</p>
+          </div>
+
+          <div class="tool">
+            <h4>Công cụ luyện tập: Máy tính subnet</h4>
+            <p class="muted small">Nhập một địa chỉ IP và độ dài tiền tố, công cụ tính địa chỉ mạng, broadcast và số máy dùng được. Hãy tự tính tay trước, rồi mới bấm Kiểm tra để đối chiếu.</p>
+            <div class="tool-row">
+              <div class="field"><label for="ipInput">Địa chỉ IP</label><input id="ipInput" type="text" value="192.168.1.37" inputmode="decimal" autocomplete="off" /></div>
+              <div class="field"><label for="prefixInput">Tiền tố CIDR</label>
+                <select id="prefixInput">
+                  <option value="8">/8</option><option value="16">/16</option><option value="20">/20</option>
+                  <option value="24" selected>/24</option><option value="25">/25</option><option value="26">/26</option>
+                  <option value="27">/27</option><option value="28">/28</option><option value="30">/30</option>
+                </select>
+              </div>
+              <button class="primary-btn" type="button" id="subnetBtn">Tính subnet</button>
+            </div>
+            <div class="tool-err" id="subnetErr">Địa chỉ IP chưa đúng định dạng: cần 4 số từ 0 đến 255, cách nhau bằng dấu chấm.</div>
+            <div class="tool-out" id="subnetOut">
+              <div class="out-grid">
+                <div class="out-cell"><span>Địa chỉ mạng</span><b id="outNet">: </b></div>
+                <div class="out-cell"><span>Broadcast</span><b id="outBcast">: </b></div>
+                <div class="out-cell"><span>Máy đầu tiên dùng được</span><b id="outFirst">: </b></div>
+                <div class="out-cell"><span>Máy cuối cùng dùng được</span><b id="outLast">: </b></div>
+                <div class="out-cell"><span>Số máy dùng được</span><b id="outHosts">: </b></div>
+                <div class="out-cell"><span>Subnet mask</span><b id="outMask">: </b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ex" data-exercise="ex-8">
+            <div class="ex-head"><h4>Bài tập 4.1: Tự tính subnet bằng tay</h4><span class="chip time">20 phút</span><span class="chip">Tính toán</span></div>
+            <ol>
+              <li>Tự tính trên giấy cho <code class="inline">10.0.5.130/26</code>: địa chỉ mạng, broadcast, số máy dùng được.</li>
+              <li>Nhập vào máy tính subnet ở trên để kiểm tra. Sai ở đâu, tính lại tới khi hiểu vì sao.</li>
+              <li>Làm tiếp với <code class="inline">172.16.8.200/20</code>: tiền tố không tròn byte là chỗ hay nhầm nhất.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-9">
+            <div class="ex-head"><h4>Bài tập 4.2: Thám hiểm mạng nhà bạn (chỉ mạng của bạn)</h4><span class="chip time">25 phút</span><span class="chip">Terminal</span></div>
+            <p>Mở Terminal trên Mac mini và chạy lần lượt:</p>
+            <div class="code-wrap"><pre><span class="c"># Địa chỉ IP của chính máy bạn trong mạng nhà</span>
+ipconfig getifaddr en0
+
+<span class="c"># Cổng mặc định (thường là router): đường ra Internet của bạn</span>
+route -n get default | grep gateway
+
+<span class="c"># Phân giải thử một tên miền: DNS trả về IP nào?</span>
+dig +short play.edensoft.net
+
+<span class="c"># Đường đi của gói tin tới server: qua bao nhiêu chặng?</span>
+traceroute -m 15 8.8.8.8</pre><button class="copy-btn" type="button">Copy</button></div>
+            <ol>
+              <li>Ghi lại: IP của máy bạn, IP của router, và số chặng traceroute đi qua.</li>
+              <li>Tự giải thích bằng lời của bạn: vì sao trình duyệt cần DNS trước khi bắt tay TCP được?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-10">
+            <div class="ex-head"><h4>Bài tập 4.3: Nhìn gói tin thật bằng Wireshark</h4><span class="chip time">30 phút</span><span class="chip">Phân tích</span></div>
+            <ol>
+              <li>Cài Wireshark từ <a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">wireshark.org</a> trên Mac mini (công cụ miễn phí, chuẩn nghề).</li>
+              <li>Bắt gói trên card mạng Wi-Fi/Ethernet đang dùng, gõ bộ lọc <code class="inline">dns</code>, rồi mở một trang web bất kỳ: bạn sẽ thấy truy vấn DNS của chính máy mình.</li>
+              <li>Đổi bộ lọc thành <code class="inline">tcp.flags.syn == 1</code> để chỉ xem các gói bắt tay TCP. Đếm xem mở một trang web tạo ra bao nhiêu kết nối TCP mới.</li>
+              <li>Chỉ bắt gói trên máy và mạng của bạn: bắt gói trên mạng người khác là vùng cấm của Bài 1.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="quiz" data-quiz="mang">
+            <h3>Quiz Bài 4: Mạng máy tính</h3>
+            <p class="muted small">5 câu, Đạt từ 80% (ít nhất 4/5) là qua.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-3.html"><span>← Bài trước (03)</span><b>Hệ điều hành</b></a>
+          <a class="pager-link next" href="./bai-5.html"><span>Tiếp theo (05) →</span><b>Linux & Terminal</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Làm chủ dòng lệnh Linux, pipe, lọc log và thực hành tìm FLAG ngay trên terminal mô phỏng." />
+    <link rel="icon" href="data:," />
+    <title>Bài 05: Linux & Terminal — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" class="active" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 05: Linux & Terminal</span>
+        </div>
+        <section class="module" id="bai-5">
+          <div class="mod-head">
+            <div>
+              <h2>Linux &amp; Terminal: “ngôn ngữ mẹ đẻ” của nghề</h2>
+              <p class="mod-sub">Gần như mọi server, mọi công cụ bảo mật đều chạy trên Linux. Ai gõ terminal nhanh và hiểu hệ thống, người đó làm việc nhanh gấp nhiều lần người chỉ biết bấm chuột.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Cây thư mục Linux: mọi thứ bắt đầu từ /</h3>
+            <p>Linux không có ổ C:, ổ D:. Toàn bộ hệ thống là một cây thư mục duy nhất bắt đầu từ thư mục gốc <code class="inline">/</code>. Những thư mục bạn sẽ gặp mỗi ngày:</p>
+            <div class="table-scroll">
+            <table>
+              <tr><th>Thư mục</th><th>Chứa gì</th><th>Vì sao dân bảo mật quan tâm</th></tr>
+              <tr><td class="mono">/home</td><td>Thư mục cá nhân của từng người dùng</td><td>Nơi chứa tài liệu, khoá SSH, lịch sử lệnh của người dùng</td></tr>
+              <tr><td class="mono">/etc</td><td>File cấu hình toàn hệ thống</td><td><span class="mono">/etc/passwd</span> và <span class="mono">/etc/shadow</span> là mục tiêu kinh điển khi leo thang đặc quyền</td></tr>
+              <tr><td class="mono">/var/log</td><td>Nhật ký hệ thống</td><td>Nơi điều tra sự cố và cũng là nơi kẻ tấn công tìm cách xoá dấu vết</td></tr>
+              <tr><td class="mono">/tmp</td><td>File tạm, ai cũng ghi được</td><td>Thư mục “bàn đạp” quen thuộc trong các bài leo thang đặc quyền</td></tr>
+              <tr><td class="mono">/root</td><td>Thư mục riêng của quản trị viên root</td><td>Đọc được thư mục này nghĩa là đã chiếm quyền cao nhất</td></tr>
+              <tr><td class="mono">/usr/bin</td><td>Các chương trình/lệnh của hệ thống</td><td>Kiểm tra máy có cài công cụ gì từ đây</td></tr>
+            </table>
+            </div>
+
+            <h4>Quyền file: đọc rwx như một pentester</h4>
+            <p>Mỗi file có 3 nhóm quyền: <strong>chủ sở hữu (owner), nhóm (group), người khác (others)</strong>, mỗi nhóm gồm 3 quyền <code class="inline">r</code> (đọc) <code class="inline">w</code> (ghi) <code class="inline">x</code> (thực thi / vào thư mục). Khi chạy <code class="inline">ls -l</code> bạn thấy dạng như sau:</p>
+            <div class="code-wrap"><pre>-rwxr-x---  1 vo  staff  2048  Nov 27 09:12  cong-cu.sh
+│└┬┘└┬┘└┬┘
+│ │  │  └── others: --- (không quyền gì)
+│ │  └───── group:  r-x (đọc + thực thi)
+│ └──────── owner:  rwx (đọc + ghi + thực thi)
+└────────── loại: - là file thường, d là thư mục</pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>Dạng số tương đương: r = 4, w = 2, x = 1, cộng theo nhóm. Ví dụ <code class="inline">chmod 750 file</code> = owner rwx (7), group r-x (5), others không có gì (0). File cấu hình chứa mật khẩu mà để quyền <code class="inline">644</code> hoặc tệ hơn <code class="inline">777</code> là lỗi cấu hình kinh điển mà pentester luôn kiểm tra đầu tiên.</p>
+
+            <h4>15 lệnh phải thuộc nằm lòng</h4>
+            <div class="table-scroll">
+            <table>
+              <tr><th>Lệnh</th><th>Dùng để</th><th>Lệnh</th><th>Dùng để</th></tr>
+              <tr><td class="mono">pwd</td><td>Đang ở thư mục nào</td><td class="mono">ps aux</td><td>Liệt kê tiến trình đang chạy</td></tr>
+              <tr><td class="mono">ls -la</td><td>Liệt kê cả file ẩn + quyền</td><td class="mono">ss -tulpn</td><td>Xem cổng đang mở trên máy</td></tr>
+              <tr><td class="mono">cd</td><td>Di chuyển thư mục</td><td class="mono">ip a</td><td>Xem địa chỉ IP các card mạng</td></tr>
+              <tr><td class="mono">cat</td><td>Đọc nội dung file</td><td class="mono">ping</td><td>Kiểm tra máy đích còn sống không</td></tr>
+              <tr><td class="mono">grep</td><td>Tìm chữ trong file / kết quả</td><td class="mono">curl</td><td>Gửi HTTP request từ terminal</td></tr>
+              <tr><td class="mono">find</td><td>Tìm file theo tên/quyền</td><td class="mono">history</td><td>Xem lại các lệnh đã gõ</td></tr>
+              <tr><td class="mono">chmod / chown</td><td>Đổi quyền / đổi chủ file</td><td class="mono">sudo</td><td>Chạy lệnh với quyền root</td></tr>
+              <tr><td class="mono">man &lt;lệnh&gt;</td><td>Đọc hướng dẫn của lệnh</td><td class="mono">whoami / id</td><td>Bạn là ai, thuộc nhóm nào</td></tr>
+            </table>
+            </div>
+            <div class="callout info">
+              <span class="ct">Mẹo nghề: đường ống (pipe) là siêu năng lực</span>
+              <p>Dấu <code class="inline">|</code> chuyền kết quả của lệnh trước sang lệnh sau: <code class="inline">cat access.log | grep "404" | wc -l</code> đếm số dòng lỗi 404 trong log. Hầu hết công việc phân tích của pentester là chuỗi pipe như vậy, và Phần 2 (Python/Bash) sẽ đào sâu.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Phòng thực hành terminal: gõ lệnh thật, ngay tại đây</h3>
+            <p class="muted">Đây là một máy Linux mô phỏng chạy trong trang: có cây thư mục, có file để đọc, có cả một “lá cờ” (flag) được giấu đi như các bài thi CTF. Gõ <code class="inline">help</code> để xem lệnh dùng được. Hoàn thành 4 nhiệm vụ bên dưới terminal.</p>
+            <div class="terminal">
+              <div class="term-bar"><span>vo@kali-lab: ~/lo-trinh</span><span>bash</span></div>
+              <div class="term-body" id="termOut"></div>
+              <div class="term-input-row">
+                <span class="term-prompt" id="termPrompt">vo@kali-lab:~$</span>
+                <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập lệnh terminal mô phỏng" />
+              </div>
+            </div>
+            <div class="missions">
+              <div class="mission" data-mission="m1"><span class="mbox"></span><span><strong>Nhiệm vụ 1:</strong> Chạy <code>pwd</code> và <code>ls -la</code> để xem bạn đang ở đâu và xung quanh có gì.</span></div>
+              <div class="mission" data-mission="m2"><span class="mbox"></span><span><strong>Nhiệm vụ 2:</strong> Đọc file <code>ghi-chu.txt</code> bằng lệnh <code>cat</code>.</span></div>
+              <div class="mission" data-mission="m3"><span class="mbox"></span><span><strong>Nhiệm vụ 3:</strong> Vào thư mục <code>DuAn/lab</code>, tìm file ẩn và đọc lá cờ (flag) trong đó. Gợi ý: file ẩn bắt đầu bằng dấu chấm, <code>ls -la</code> mới thấy.</span></div>
+              <div class="mission" data-mission="m4"><span class="mbox"></span><span><strong>Nhiệm vụ 4:</strong> Chạy <code>ip a</code> và <code>ss -tulpn</code> để xem IP của máy và các cổng đang mở.</span></div>
+            </div>
+          </div>
+
+          <div class="ex" data-exercise="ex-11">
+            <div class="ex-head"><h4>Bài tập 5.1: 30 phút “sống” trong Terminal thật</h4><span class="chip time">30 phút</span><span class="chip">Thực hành</span></div>
+            <ol>
+              <li>Trên Mac mini, mở Terminal, tạo cấu trúc thư mục luyện tập: <code class="inline">mkdir -p ~/lab-linux/bai1 &amp;&amp; cd ~/lab-linux/bai1</code></li>
+              <li>Tạo 3 file, ghi nội dung vào một file, rồi dùng <code class="inline">ls -la</code>, <code class="inline">cat</code>, <code class="inline">grep</code> để tìm lại nội dung đó.</li>
+              <li>Đổi quyền một file thành <code class="inline">600</code> rồi <code class="inline">400</code>, mỗi lần đổi xong chạy <code class="inline">ls -l</code> và tự đọc dãy quyền thành lời.</li>
+              <li>Thử đọc <code class="inline">/etc/passwd</code> bằng <code class="inline">cat /etc/passwd | head</code>: trên macOS file này cũng tồn tại; để ý cột cuối của mỗi dòng là shell của người dùng đó.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-12">
+            <div class="ex-head"><h4>Bài tập 5.2: Truy tìm bằng find và grep</h4><span class="chip time">20 phút</span><span class="chip">Thực hành</span></div>
+            <div class="code-wrap"><pre><span class="c"># Tìm mọi file .txt trong thư mục nhà của bạn</span>
+find ~ -name "*.txt" 2&gt;/dev/null
+
+<span class="c"># Tìm file mà "người khác" cũng ghi được (cấu hình đáng ngờ)</span>
+find /tmp -perm -o+w -type f 2&gt;/dev/null
+
+<span class="c"># Tìm chữ "password" trong các file cấu hình (chỉ máy của bạn)</span>
+grep -ri "password" ~/lab-linux 2&gt;/dev/null</pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>Ghi lại: mỗi lệnh trên, <code class="inline">2&gt;/dev/null</code> có tác dụng gì? (Gợi ý: nó chuyển hướng thông báo lỗi: đây là khái niệm stdin/stdout/stderr bạn sẽ gặp lại ở Phần 2.)</p>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="quiz" data-quiz="linux">
+            <h3>Quiz Bài 5: Linux &amp; Terminal</h3>
+            <p class="muted small">5 câu, Đạt từ 80% (ít nhất 4/5) là qua.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-4.html"><span>← Bài trước (04)</span><b>Mạng máy tính cốt lõi</b></a>
+          <a class="pager-link next" href="./bai-6.html"><span>Tiếp theo (06) →</span><b>Dựng lab Kali</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

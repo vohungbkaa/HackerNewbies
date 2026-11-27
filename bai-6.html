@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Hướng dẫn cài UTM + Kali Linux trên Mac mini, cấu hình mạng NAT an toàn và checklist 7 bước." />
+    <link rel="icon" href="data:," />
+    <title>Bài 06: Dựng lab Kali — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" class="active" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 06: Dựng lab Kali</span>
+        </div>
+        <section class="module" id="bai-6">
+          <div class="mod-head">
+            <div>
+              <h2>Dựng phòng lab Kali trên Mac mini</h2>
+              <p class="mod-sub">Một phòng lab tách biệt là điều kiện bắt buộc: mọi thử nghiệm từ Phần 3 trở đi đều diễn ra trong này, không bao giờ trên mạng thật.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Kiến trúc lab của bạn</h3>
+            <p>Trên Mac mini, bạn sẽ chạy các <strong>máy ảo (VM)</strong> bằng phần mềm ảo hoá. Mỗi máy ảo là một máy tính độc lập với ổ đĩa và card mạng riêng: làm hỏng nó cũng không ảnh hưởng máy thật, và bạn có thể chụp <strong>snapshot</strong> để quay lui trạng thái sạch bất cứ lúc nào.</p>
+            <div class="table-scroll">
+            <table>
+              <tr><th>Thành phần</th><th>Vai trò</th><th>Ghi chú</th></tr>
+              <tr><td><strong>Kali Linux</strong> (máy tấn công)</td><td>Hệ điều hành chứa sẵn hàng trăm công cụ bảo mật: Nmap, Burp Suite, Metasploit…</td><td>Chọn đúng bản theo chip máy: Apple Silicon → bản <span class="mono">ARM64</span>; Intel → bản <span class="mono">amd64</span></td></tr>
+              <tr><td><strong>DVWA / Metasploitable</strong> (máy mục tiêu)</td><td>Hệ thống cố tình chứa lỗ hổng để bạn tập tấn công hợp pháp</td><td>Chỉ chạy trong mạng nội bộ của lab, không mở ra Internet</td></tr>
+              <tr><td><strong>UTM</strong> (phần mềm ảo hoá)</td><td>Tạo và chạy máy ảo trên macOS, miễn phí</td><td>Tải ở <span class="mono">mac.getutm.app</span>; máy Intel cũng có thể dùng VirtualBox</td></tr>
+            </table>
+            </div>
+            <h4>Mạng của lab: chọn NAT hoặc Host-only, đừng chọn Bridged</h4>
+            <ul>
+              <li><strong>NAT:</strong> máy ảo ra được Internet (để cập nhật, tải công cụ) nhưng máy ngoài không chạm vào máy ảo được. <strong>Đây là lựa chọn mặc định nên dùng.</strong></li>
+              <li><strong>Host-only / mạng nội bộ:</strong> các máy ảo chỉ nói chuyện với nhau và với máy thật: phù hợp nhất khi chạy máy mục tiêu nhiều lỗ hổng.</li>
+              <li><strong>Bridged:</strong> máy ảo thành một máy ngang hàng trong mạng nhà bạn. Tránh dùng cho máy mục tiêu: một hệ thống đầy lỗ hổng phơi ra mạng nhà là tự mở cửa cho rủi ro thật.</li>
+            </ul>
+            <div class="callout warn">
+              <span class="ct">Quy tắc an toàn lab</span>
+              <p>Mật khẩu mặc định của Kali là <code class="inline">kali / kali</code>: đổi ngay sau khi cài. Luôn chụp snapshot sau khi cài xong và cập nhật, trước mỗi buổi thực hành “phá phách”. Và nhớ Bài 1: công cụ trong Kali chỉ được chĩa vào máy trong lab này hoặc hệ thống có giấy phép.</p>
+            </div>
+            <h4>Thông số gợi ý cho máy ảo Kali</h4>
+            <ul>
+              <li>RAM: 4 GB (tối thiểu 2 GB), CPU: 2 nhân, Ổ đĩa: 40 đến 60 GB.</li>
+              <li>Sau khi cài xong, cập nhật hệ thống: <code class="inline">sudo apt update &amp;&amp; sudo apt upgrade -y</code></li>
+              <li>Kiểm tra nhanh “bộ đồ nghề” đã có: <code class="inline">nmap --version</code>, <code class="inline">burpsuite</code>, <code class="inline">msfconsole --version</code>: Phần 3 và 4 sẽ dùng tới.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Checklist dựng lab: bấm vào từng bước khi làm xong</h3>
+            <p class="muted small">Làm trực tiếp trên Mac mini của bạn. Mỗi bước xong, bấm để đánh dấu: checklist này cũng tính vào tiến độ Phần 1.</p>
+            <div id="labChecklist">
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Cài UTM trên Mac mini<small>Tải từ mac.getutm.app, mở thử và tạo được một máy ảo trống là đạt.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Tải đúng file cài Kali Linux<small>Vào kali.org → Get Kali → Installer Images. Kiểm tra chip máy trong  → About This Mac: Apple Silicon chọn ARM64, Intel chọn amd64.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Tạo máy ảo Kali: RAM 4 GB, 2 CPU, ổ 40 đến 60 GB, mạng NAT<small>Trong UTM: Create a New Virtual Machine → Virtualize → Linux, trỏ tới file ISO Kali vừa tải.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Cài xong Kali, đăng nhập và đổi mật khẩu mặc định<small>Dùng lệnh passwd để đổi mật khẩu kali/kali thành mật khẩu của riêng bạn.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Cập nhật hệ thống và kiểm tra công cụ<small>Chạy sudo apt update &amp;&amp; sudo apt upgrade -y, rồi thử nmap --version để chắc chắn bộ công cụ hoạt động.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">Chụp snapshot “Kali sạch”<small>Trong UTM, lưu snapshot trạng thái vừa cài xong. Từ nay, phá hỏng gì cũng quay về điểm này được.</small></span></button>
+              <button class="check-item" type="button"><span class="box"></span><span class="ctext">(Tuỳ chọn, chuẩn bị cho Phần 3) Cài thêm máy mục tiêu DVWA hoặc Metasploitable<small>Đặt mạng Host-only/nội bộ. Chưa cần làm ngay ở Phần 1: biết là có bước này là đủ.</small></span></button>
+            </div>
+          </div>
+
+          <div class="ex" data-exercise="ex-13">
+            <div class="ex-head"><h4>Bài tập 6.1: “Ngày đầu tiên” trong Kali</h4><span class="chip time">20 phút</span><span class="chip">Trong máy ảo</span></div>
+            <ol>
+              <li>Mở terminal trong Kali, chạy: <code class="inline">whoami</code>, <code class="inline">uname -a</code>, <code class="inline">ip a</code>: ghi lại địa chỉ IP của máy ảo.</li>
+              <li>Từ Mac mini (máy thật), thử <code class="inline">ping</code> tới IP đó. Được hay không được? Giải thích bằng chế độ mạng NAT bạn đã chọn.</li>
+              <li>Chụp một snapshot mới đặt tên “sau ngay dau tien”.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="quiz" data-quiz="lab">
+            <h3>Quiz Bài 6: Dựng lab</h3>
+            <p class="muted small">4 câu, Đạt từ 80% (ít nhất 3/4) là qua.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-5.html"><span>← Bài trước (05)</span><b>Linux & Terminal</b></a>
+          <a class="pager-link next" href="./thi-cuoi.html"><span>Tiếp theo (07) →</span><b>Bài thi cuối phần</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

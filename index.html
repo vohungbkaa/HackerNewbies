@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Giáo trình tương tác tự học Hacker Mũ Trắng Phần 1: nền tảng pháp lý, kiến trúc máy tính, hệ điều hành, mạng máy tính, Linux terminal và dựng phòng lab Kali trên Mac mini." />
+    <link rel="icon" href="data:," />
+    <title>Học Hacker Mũ Trắng: Phần 1, Nền Tảng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-eyebrow"><span class="dot" aria-hidden="true"></span>Giáo trình tương tác · Tự học thực chiến</span>
+          <h1>Hiểu mạng, thạo terminal, dựng phòng lab</h1>
+          <p class="lead">Phần 1 của lộ trình 12 tháng: sáu bài học nền tảng tách riêng từng trang gọn gàng, có mô phỏng trực tiếp, bài tập thực hành và quiz chấm điểm ngay trên máy.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="./bai-1.html">Bắt đầu Bài 1</a>
+            <a class="btn" href="#danh-sach-bai">Chọn bài học</a>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="progress-box">
+            <div class="progress-head"><b>Tiến độ Phần 1 của bạn</b><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+            <div class="progress-note">Tiến độ tự lưu trên trình duyệt và đồng bộ xuyên suốt mọi trang bài học, quiz, terminal và checklist lab.</div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b>6</b><span>bài học chính</span></div>
+            <div class="stat"><b>14</b><span>bài tập thực hành</span></div>
+            <div class="stat"><b>52</b><span>câu quiz và bài thi</span></div>
+            <div class="stat"><b>2-3</b><span>tuần (1-2 giờ/ngày)</span></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container home-main">
+      <section class="module" id="danh-sach-bai">
+        <div class="mod-head">
+          <div>
+            <h2>Danh sách bài học Phần 1</h2>
+            <p class="mod-sub">Mỗi bài học là một trang riêng biệt để bạn tập trung đọc và thực hành. Bấm vào bất kỳ bài nào bên dưới để bắt đầu.</p>
+          </div>
+        </div>
+        <div class="lesson-grid">
+            <a class="lesson-card" href="./bai-1.html" data-nav="bai-1">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 01</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Pháp lý & đạo đức</h3>
+              <p>Ranh giới giữa kiểm thử hợp pháp và vi phạm, luật Việt Nam, scope bug bounty & tình huống thực tế.</p>
+              <div class="lesson-meta"><span>4 tình huống</span><span>2 bài tập</span><span>4 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./bai-2.html" data-nav="bai-2">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 02</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Kiến trúc máy tính</h3>
+              <p>Từ bức tranh lớn tới CPU, thanh ghi, RAM, ổ đĩa, stack/heap và mô phỏng stack tương tác.</p>
+              <div class="lesson-meta"><span>Mô phỏng Stack</span><span>3 bài tập</span><span>8 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./bai-3.html" data-nav="bai-3">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 03</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Hệ điều hành</h3>
+              <p>Kernel, tiến trình, quyền file rwx/chmod tương tác, systemd trên Linux và nền tảng Windows/AD.</p>
+              <div class="lesson-meta"><span>Luyện chmod</span><span>3 bài tập</span><span>5 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./bai-4.html" data-nav="bai-4">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 04</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Mạng máy tính cốt lõi</h3>
+              <p>Hành trình một request HTTPS, DNS, TCP/UDP, cổng dịch vụ quan trọng và máy tính Subnet.</p>
+              <div class="lesson-meta"><span>Máy tính Subnet</span><span>3 bài tập</span><span>5 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./bai-5.html" data-nav="bai-5">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 05</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Linux & Terminal</h3>
+              <p>Làm chủ dòng lệnh Linux, pipe, lọc log và thực hành tìm FLAG ngay trên terminal mô phỏng.</p>
+              <div class="lesson-meta"><span>Terminal mô phỏng</span><span>4 nhiệm vụ</span><span>5 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./bai-6.html" data-nav="bai-6">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 06</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Dựng lab Kali</h3>
+              <p>Hướng dẫn cài UTM + Kali Linux trên Mac mini, cấu hình mạng NAT an toàn và checklist 7 bước.</p>
+              <div class="lesson-meta"><span>7 bước checklist</span><span>1 bài tập</span><span>4 câu quiz</span></div>
+            </a>
+            <a class="lesson-card" href="./thi-cuoi.html" data-nav="thi-cuoi">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 07</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Bài thi cuối phần</h3>
+              <p>Đề thi tổng hợp 21 câu trộn từ cả 6 bài. Đạt từ 80% (17/21) để chắc nền trước khi sang Phần 2.</p>
+              <div class="lesson-meta"><span>21 câu tổng hợp</span><span>Đạt ≥ 80%</span></div>
+            </a>
+            <a class="lesson-card" href="./chay-local.html">
+              <div class="lesson-card-top">
+                <span class="lesson-num">BÀI 08</span>
+                <span class="lesson-status" aria-hidden="true"></span>
+              </div>
+              <h3>Chạy trên Mac mini</h3>
+              <p>Cách chạy trọn bộ giáo trình offline trên localhost bằng Python sẵn có trên macOS.</p>
+              <div class="lesson-meta"><span>Offline 100%</span><span>localhost:8000</span></div>
+            </a>
+        </div>
+      </section>
+
+      <section class="module" id="lo-trinh">
+          <div class="mod-head">
+            <div>
+              <h2>Lộ trình tổng thể: đi từng phần một</h2>
+              <p class="mod-sub">Bạn đang ở Phần 1. Các phần sau chỉ mở khi bạn học chắc phần trước và yêu cầu làm tiếp.</p>
+            </div>
+          </div>
+          <div class="roadmap">
+            <div class="rm-item now">
+              <span class="rm-n">P1</span>
+              <div><b>Nền tảng</b><span>Pháp lý &amp; đạo đức, Kiến trúc máy tính, Hệ điều hành, Mạng máy tính, Linux terminal, Dựng lab Kali trên Mac mini</span></div>
+              <span class="rm-state now">Đang học</span>
+            </div>
+            <div class="rm-item">
+              <span class="rm-n">P2</span>
+              <div><b>Lập trình để tự động hoá</b><span>Python cho bảo mật, Bash, Cách web vận hành: HTTP, cookie, session</span></div>
+              <span class="rm-state lock">Chưa mở</span>
+            </div>
+            <div class="rm-item">
+              <span class="rm-n">P3</span>
+              <div><b>Bảo mật web</b><span>OWASP Top 10, Burp Suite, Lab PortSwigger &amp; DVWA trong máy ảo của bạn</span></div>
+              <span class="rm-state lock">Chưa mở</span>
+            </div>
+            <div class="rm-item">
+              <span class="rm-n">P4</span>
+              <div><b>Hệ thống &amp; mạng nâng cao</b><span>Nmap, Metasploit, Leo thang đặc quyền Linux/Windows, Active Directory cơ bản</span></div>
+              <span class="rm-state lock">Chưa mở</span>
+            </div>
+            <div class="rm-item">
+              <span class="rm-n">P5</span>
+              <div><b>Thực chiến &amp; kiếm tiền</b><span>Bug bounty HackerOne/Bugcrowd, Chứng chỉ eJPT → CEH → OSCP, Lộ trình xin việc</span></div>
+              <span class="rm-state lock">Chưa mở</span>
+            </div>
+          </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

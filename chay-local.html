@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Cách chạy trọn bộ giáo trình offline trên localhost bằng Python sẵn có trên macOS." />
+    <link rel="icon" href="data:," />
+    <title>Bài 08: Chạy trên Mac mini — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html" class="active"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 08: Chạy trên Mac mini</span>
+        </div>
+        <section class="module" id="chay-local">
+          <div class="mod-head">
+            <div>
+              <h2>Chạy trang này trên Mac mini ở localhost:8000</h2>
+              <p class="mod-sub">Giống cách bạn vẫn mở web Mạng Máy Tính: chép file trang vào một thư mục trên Mac mini rồi chạy máy chủ tĩnh bằng Python có sẵn.</p>
+            </div>
+          </div>
+          <div class="card">
+            <ol>
+              <li>Tạo thư mục, ví dụ <code class="inline">~/hoc-hacker-mu-trang</code>, và để file <code class="inline">index.html</code> của trang này vào đó.</li>
+              <li>Mở Terminal trên Mac mini, chạy:</li>
+            </ol>
+            <div class="code-wrap"><pre>cd ~/hoc-hacker-mu-trang
+python3 -m http.server 8000</pre><button class="copy-btn" type="button">Copy</button></div>
+            <ol start="3">
+              <li>Mở trình duyệt trên Mac mini và vào <code class="inline">http://localhost:8000</code>: toàn bộ bài học, terminal mô phỏng và quiz đều chạy ngay trên máy, không cần mạng.</li>
+              <li>Muốn tắt máy chủ: quay lại cửa sổ Terminal và bấm <code class="inline">Ctrl + C</code>.</li>
+            </ol>
+            <p class="muted small">Lưu ý: nếu cổng 8000 đang bận (ví dụ web Mạng Máy Tính đang chạy), đổi sang cổng khác như <code class="inline">python3 -m http.server 8001</code> rồi vào <code class="inline">http://localhost:8001</code>.</p>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./thi-cuoi.html"><span>← Bài trước (07)</span><b>Bài thi cuối phần</b></a>
+          <a class="pager-link next" href="./index.html"><span>Hoàn tất →</span><b>Về trang chủ khóa học</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

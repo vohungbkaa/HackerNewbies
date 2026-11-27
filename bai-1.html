@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Ranh giới giữa kiểm thử hợp pháp và vi phạm, luật Việt Nam, scope bug bounty & tình huống thực tế." />
+    <link rel="icon" href="data:," />
+    <title>Bài 01: Pháp lý & đạo đức — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" class="active" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 01: Pháp lý & đạo đức</span>
+        </div>
+        <section class="module" id="bai-1">
+          <div class="mod-head">
+            <div>
+              <h2>Pháp lý &amp; tư duy của hacker mũ trắng</h2>
+              <p class="mod-sub">Bài ngắn nhất nhưng quan trọng nhất: ranh giới giữa “được trả tiền” và “bị khởi tố” nằm ở một chữ: sự cho phép.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ba “màu mũ” bạn sẽ nghe suốt nghề</h3>
+            <div class="table-scroll">
+            <table>
+              <tr><th>Loại</th><th>Cách làm việc</th><th>Kết cục thường gặp</th></tr>
+              <tr><td><strong>Mũ trắng</strong> (ethical hacker)</td><td>Được chủ hệ thống cho phép bằng văn bản, làm trong phạm vi đã ký, báo cáo lỗ hổng để vá</td><td>Được trả lương / tiền thưởng bug bounty</td></tr>
+              <tr><td><strong>Mũ xám</strong></td><td>Tự ý dò tìm lỗ hổng hệ thống của người khác mà chưa được phép, dù không có ý xấu</td><td>Vẫn có thể vi phạm pháp luật: ý tốt không phải giấy phép</td></tr>
+              <tr><td><strong>Mũ đen</strong></td><td>Xâm nhập trái phép để chiếm đoạt dữ liệu, tiền bạc hoặc phá hoại</td><td>Tội phạm hình sự</td></tr>
+            </table>
+            </div>
+            <p>Điểm mấu chốt: <strong class="k">kỹ thuật của cả ba nhóm gần như giống nhau</strong>. Thứ phân biệt mũ trắng với mũ đen không phải tay nghề, mà là <strong>giấy phép và phạm vi (scope)</strong>. Cùng một lệnh quét cổng: chạy lên máy của mình thì là học, chạy lên hệ thống của người khác khi chưa được phép thì là hành vi bị cấm.</p>
+
+            <h4>Luật Việt Nam nói gì: những điều khoản cần biết</h4>
+            <ul>
+              <li><strong>Bộ luật Hình sự 2015, Điều 289:</strong> tội truy cập bất hợp pháp vào mạng máy tính, mạng viễn thông hoặc phương tiện điện tử của người khác: khung hình phạt có thể tới 12 năm tù ở mức nghiêm trọng.</li>
+              <li><strong>Điều 290:</strong> tội sử dụng mạng máy tính, mạng viễn thông, phương tiện điện tử thực hiện hành vi chiếm đoạt tài sản.</li>
+              <li><strong>Điều 291:</strong> tội phát tán chương trình tin học gây hại cho hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử.</li>
+              <li><strong>Luật An toàn thông tin mạng 2015 và Luật An ninh mạng 2018:</strong> nghiêm cấm xâm nhập, phá hoại, thu thập trái phép thông tin trên mạng.</li>
+            </ul>
+            <p class="muted small">Đây là kiến thức nền để bạn tự bảo vệ mình, không phải tư vấn pháp lý. Nguyên tắc thực hành đơn giản hơn nhiều, nằm ở khung dưới đây.</p>
+
+            <div class="callout danger">
+              <span class="ct">Ba nguyên tắc không bao giờ phá</span>
+              <p>1) Chỉ kiểm thử hệ thống <strong>của mình</strong> hoặc nơi có <strong>văn bản cho phép</strong>. &nbsp;2) Luôn ở trong <strong>phạm vi (scope)</strong> đã quy định: được phép test website A không có nghĩa được đụng vào server B của cùng công ty. &nbsp;3) Gặp dữ liệu thật của người dùng: <strong>dừng lại, chụp bằng chứng tối thiểu, báo cáo</strong>: không tải về, không đọc tiếp.</p>
+            </div>
+
+            <h4>Nơi được phép “hack” hợp pháp để luyện tay</h4>
+            <ul>
+              <li><strong>Lab của chính bạn:</strong> máy ảo Kali + máy ảo mục tiêu (DVWA, Metasploitable) chạy trên Mac mini: Bài 6 sẽ dựng.</li>
+              <li><strong>Nền tảng luyện tập:</strong> TryHackMe, Hack The Box, PortSwigger Web Security Academy: hệ thống của họ, dựng ra để bị tấn công.</li>
+              <li><strong>Chương trình bug bounty:</strong> HackerOne, Bugcrowd: công ty công khai mời tìm lỗ hổng và trả thưởng, nhưng phải đọc kỹ scope của từng chương trình trước khi bắt đầu.</li>
+            </ul>
+            <p><strong>Responsible disclosure (công bố có trách nhiệm):</strong> khi tình cờ phát hiện lỗ hổng của một hệ thống thật, cách làm chuẩn là báo riêng cho chủ hệ thống, cho họ thời gian vá (thường 30 đến 90 ngày), rồi mới công khai nếu muốn. Tuyệt đối không dùng lỗ hổng để đòi tiền kiểu tống tiền: đó là tội phạm, không phải bug bounty.</p>
+          </div>
+
+          <div class="card">
+            <h3>Tự kiểm tra: tình huống nào hợp lệ?</h3>
+            <p class="muted">Chọn đáp án cho từng tình huống. Đây là bài tập tư duy: sai ở đây rẻ hơn sai ngoài đời rất nhiều.</p>
+            <div id="scenarios"></div>
+          </div>
+
+          <div class="ex" data-exercise="ex-0">
+            <div class="ex-head"><h4>Bài tập 1.1: Viết “luật lab” của riêng bạn</h4><span class="chip time">15 phút</span><span class="chip">Tư duy</span></div>
+            <ol>
+              <li>Mở một file ghi chú (app Notes hoặc file <code class="inline">luat-lab.txt</code> trên Mac mini).</li>
+              <li>Viết 5 dòng cam kết của bạn, ví dụ: “Tôi chỉ test trên máy ảo và tài khoản của mình”, “Không quét mạng của cơ quan/trường học”, “Phát hiện lỗ hổng thật thì báo, không khai thác”…</li>
+              <li>Đọc lại và tự hỏi: nếu một người lạ đọc file này, họ có thấy rõ ranh giới của mình không?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-1">
+            <div class="ex-head"><h4>Bài tập 1.2: Đọc một scope bug bounty thật</h4><span class="chip time">20 phút</span><span class="chip">Đọc hiểu</span></div>
+            <ol>
+              <li>Vào <a href="https://hackerone.com/directory/programs" target="_blank" rel="noopener">hackerone.com/directory/programs</a>, mở một chương trình công khai bất kỳ (chỉ đọc, chưa cần đăng ký).</li>
+              <li>Tìm và ghi lại 3 thứ: mục <em>In scope</em> (được test cái gì), mục <em>Out of scope</em> (cấm đụng vào cái gì), và hành vi bị cấm (thường có mục cấm tấn công từ chối dịch vụ, cấm truy cập dữ liệu người dùng khác).</li>
+              <li>Tự trả lời: nếu bạn test nhầm vào mục Out of scope thì điều gì xảy ra với tài khoản của bạn?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="quiz" data-quiz="phaply">
+            <h3>Quiz Bài 1: Pháp lý &amp; đạo đức</h3>
+            <p class="muted small">4 câu, Đạt từ 80% (ít nhất 3/4) là qua. Chọn đáp án rồi bấm Nộp bài để xem lời giải.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./index.html"><span>← Quay lại</span><b>Tổng quan Phần 1</b></a>
+          <a class="pager-link next" href="./bai-2.html"><span>Tiếp theo (02) →</span><b>Kiến trúc máy tính</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Kernel, tiến trình, quyền file rwx/chmod tương tác, systemd trên Linux và nền tảng Windows/AD." />
+    <link rel="icon" href="data:," />
+    <title>Bài 03: Hệ điều hành — Học Hacker Mũ Trắng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Chuyển tới nội dung</a>
+    <nav class="topbar" aria-label="Điều hướng chính">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./index.html">Học Hacker Mũ Trắng <span class="wordmark-part">Phần 1 / 5</span></a>
+        <div class="topbar-right">
+          <div class="topbar-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">☀ Sáng</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container layout">
+      <aside>
+        <nav aria-label="Mục lục Phần 1">
+          <div class="nav-progress">
+            <div class="nav-progress-head"><span>Tiến độ Phần 1</span><span id="progressText">0 / 32 mục</span></div>
+            <div class="bar"><i id="progressBar"></i></div>
+          </div>
+          <p class="nav-title">Mục lục Phần 1</p>
+          <a href="./index.html"><span class="n">00</span>Tổng quan &amp; lộ trình<span class="tick">✓</span></a>
+          <a href="./bai-1.html" data-nav="bai-1"><span class="n">01</span>Pháp lý & đạo đức<span class="tick">✓</span></a>
+          <a href="./bai-2.html" data-nav="bai-2"><span class="n">02</span>Kiến trúc máy tính<span class="tick">✓</span></a>
+          <a href="./bai-3.html" class="active" data-nav="bai-3"><span class="n">03</span>Hệ điều hành<span class="tick">✓</span></a>
+          <a href="./bai-4.html" data-nav="bai-4"><span class="n">04</span>Mạng máy tính cốt lõi<span class="tick">✓</span></a>
+          <a href="./bai-5.html" data-nav="bai-5"><span class="n">05</span>Linux & Terminal<span class="tick">✓</span></a>
+          <a href="./bai-6.html" data-nav="bai-6"><span class="n">06</span>Dựng lab Kali<span class="tick">✓</span></a>
+          <a href="./thi-cuoi.html" data-nav="thi-cuoi"><span class="n">07</span>Bài thi cuối phần<span class="tick">✓</span></a>
+          <a href="./chay-local.html"><span class="n">08</span>Chạy trên Mac mini<span class="tick">✓</span></a>
+          <div class="nav-card">
+            <b>Cách học hiệu quả</b>
+            Một nửa thời gian đọc, một nửa gõ tay. Quiz cuối mỗi bài đạt từ 80% mới coi là “đã chắc” bài đó.
+          </div>
+        </nav>
+      </aside>
+
+      <main id="main">
+        <div class="lesson-crumb" aria-label="Vị trí hiện tại">
+          <a href="./index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Phần 1</span>
+          <span aria-hidden="true">/</span>
+          <span>Bài 03: Hệ điều hành</span>
+        </div>
+        <section class="module" id="bai-3">
+          <div class="mod-head">
+            <div>
+              <h2>Hệ điều hành: Linux sâu &amp; Windows cơ bản</h2>
+              <p class="mod-sub">Hệ điều hành là “quản gia” đứng giữa phần cứng (Bài 2) và mọi chương trình: nó cấp CPU, RAM, file cho từng tiến trình và quyết định ai được làm gì. Hacker làm việc trên hệ điều hành cả ngày: và leo thang đặc quyền chính là khai thác cách quản gia này làm việc.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Hệ điều hành là gì, kernel là gì?</h3>
+            <p><strong class="k">Hệ điều hành (OS)</strong> là lớp phần mềm đầu tiên nạp sau khi bật máy. Phần lõi của nó gọi là <strong>kernel (nhân)</strong>: chương trình duy nhất được chạy ở mức quyền cao nhất của CPU, nói chuyện trực tiếp với phần cứng. Mọi chương trình khác muốn đọc file, dùng mạng hay cấp thêm RAM đều phải <em>xin phép kernel</em> qua các lời gọi hệ thống (system call). Nhờ vậy OS làm được 4 việc lớn: <strong>chia CPU</strong> cho nhiều tiến trình (mỗi tiến trình được chạy từng lát thời gian rất ngắn, luân phiên nhanh tới mức trông như chạy đồng thời), <strong>chia RAM</strong> (mỗi tiến trình có không gian địa chỉ riêng, không nhìn trộm được của nhau: gọi là bộ nhớ ảo), <strong>quản lý file và thiết bị</strong>, và <strong>kiểm tra quyền</strong> mỗi khi ai đó muốn làm gì.</p>
+            <p>Với dân bảo mật, ranh giới quyền quan trọng nhất nằm ở đây: chương trình thường chạy ở “chế độ người dùng” bị giới hạn đủ đường, còn kernel chạy ở “chế độ nhân” toàn quyền. Vượt từ phía bị giới hạn sang phía toàn quyền: trên tiến trình, trên file, hay trên cả hệ thống: chính là bản chất của <strong>leo thang đặc quyền</strong>.</p>
+
+            <h4>Linux sâu, phần 1: Tiến trình (process)</h4>
+            <p>Mỗi chương trình đang chạy là một <strong>tiến trình</strong>, được kernel gán một mã số gọi là <strong>PID</strong>. Tiến trình có tiến trình cha (PPID): tiến trình đã sinh ra nó; mọi tiến trình trên Linux đều là con cháu của tiến trình đầu tiên có PID 1 (ngày nay thường là systemd, xem mục dưới). Một tiến trình luôn ở một trong các trạng thái: đang chạy (R), đang ngủ chờ việc (S), đã dừng (T), hoặc đã chết nhưng chưa được cha thu dọn (Z: “zombie”). Một số lệnh dưới đây bạn sẽ thực hành kỹ ở Bài 5 (Linux & Terminal); ở bài này ta hiểu sâu bản chất của chúng trước:</p>
+            <ul>
+              <li><code class="inline">ps aux</code>: chụp nhanh toàn bộ tiến trình: ai sở hữu, PID, tốn bao nhiêu CPU/RAM, lệnh gốc là gì.</li>
+              <li><code class="inline">top</code> / <code class="inline">htop</code>: xem tiến trình “sống”, cập nhật liên tục.</li>
+              <li><code class="inline">kill &lt;PID&gt;</code>: gửi <em>tín hiệu</em> cho tiến trình: mặc định là “kết thúc đi” (SIGTERM, tiến trình còn kịp dọn dẹp), còn <code class="inline">kill -9</code> là SIGKILL: kernel cắt ngay, không thương lượng. Chỉ chủ sở hữu của tiến trình (hoặc root) mới kill được nó.</li>
+              <li><code class="inline">/proc/&lt;PID&gt;/</code>: thư mục ảo chứa toàn bộ thông tin sống của tiến trình đó; điều tra viên và cả kẻ tấn công đều đọc nơi này đầu tiên.</li>
+            </ul>
+
+            <h4>Linux sâu, phần 2: Người dùng, nhóm và quyền file</h4>
+            <p>Linux là hệ thống nhiều người dùng: mỗi tài khoản có một <strong>UID</strong> (số định danh): root luôn là UID 0 và toàn quyền; tài khoản thường bắt đầu từ UID 1000. Người dùng thuộc một hoặc nhiều <strong>nhóm (group)</strong> để chia sẻ quyền theo tập thể. Thông tin tài khoản nằm ở <code class="inline">/etc/passwd</code> (đọc được bởi mọi người, không còn chứa mật khẩu), còn mật khẩu dạng băm nằm ở <code class="inline">/etc/shadow</code>: chỉ root đọc được. Ai được dùng <code class="inline">sudo</code> để mượn quyền root thì do file <code class="inline">/etc/sudoers</code> quyết định; cấu hình sudo quá tay là một trong những đường leo thang đặc quyền phổ biến nhất.</p>
+            <p>Quyền file rwx sẽ được học cách đọc kỹ ở Bài 5; ở bài này bạn sẽ <em>tự ghép</em> quyền bằng công cụ chmod tương tác ngay bên dưới. Nhớ thêm hai quyền đặc biệt mà pentester luôn soi: <strong>SUID</strong> (file chạy với quyền của chủ file thay vì người chạy: tìm bằng <code class="inline">find / -perm -4000</code>) và <strong>file mà mọi người đều ghi được</strong> (world-writable) nằm ở chỗ nhạy cảm. Cả hai đều là lỗi cấu hình kinh điển.</p>
+
+            <h4>Linux sâu, phần 3: Dịch vụ systemd và nhật ký hệ thống</h4>
+            <p><strong class="k">systemd</strong> là tiến trình PID 1 trên hầu hết bản Linux hiện nay: nó khởi động hệ thống và quản lý các <strong>dịch vụ (service / unit)</strong>: các chương trình chạy nền như máy chủ web, SSH, cơ sở dữ liệu. Bộ lệnh quản lý dịch vụ là <code class="inline">systemctl</code>:</p>
+            <div class="code-wrap"><pre><span class="c"># Xem trạng thái / khởi động / cho phép tự chạy khi mở máy</span>
+systemctl status ssh
+sudo systemctl start ssh
+sudo systemctl enable ssh
+
+<span class="c"># Liệt kê các dịch vụ đang chạy: bề mặt tấn công của chính máy bạn</span>
+systemctl list-units --type=service --state=running</pre><button class="copy-btn" type="button">Copy</button></div>
+            <p>Mọi nhật ký của systemd và các dịch vụ chảy về một nơi: <strong>journal</strong>, đọc bằng <code class="inline">journalctl</code> (ví dụ <code class="inline">journalctl -u ssh --since today</code> xem riêng log SSH hôm nay). Bên cạnh đó, các file log truyền thống vẫn nằm ở <code class="inline">/var/log</code>: <code class="inline">auth.log</code>/<code class="inline">secure</code> ghi đăng nhập thành công và thất bại, <code class="inline">syslog</code> ghi hoạt động chung. Khi điều tra sự cố, đây là nơi trả lời câu hỏi “ai đã đăng nhập, lúc nào, từ IP nào”; và ngược lại, đó cũng là nơi kẻ tấn công tìm cách xoá dấu vết: lý do nghề phòng thủ luôn gửi log ra một máy khác để lưu giữ.</p>
+
+            <h4>Windows cơ bản: bốn thứ phải biết mặt</h4>
+            <p>Mạng nội bộ doanh nghiệp gần như toàn Windows, nên dù chuyên Linux bạn vẫn phải đọc được Windows ở mức cơ bản:</p>
+            <ul>
+              <li><strong>Dịch vụ (Windows Services):</strong> tương đương service của systemd: chương trình chạy nền, tự khởi động cùng Windows, thường chạy bằng tài khoản hệ thống quyền rất cao (SYSTEM). Quản lý bằng <code class="inline">services.msc</code> hoặc lệnh <code class="inline">sc query</code> / PowerShell. Dịch vụ cấu hình sai (đường dẫn file thực thi mà người thường cũng ghi được) là đường leo thang đặc quyền kinh điển trên Windows.</li>
+              <li><strong>Registry:</strong> cơ sở dữ liệu cấu hình trung tâm của Windows, tổ chức dạng cây thư mục đến khoá đến giá trị, mở bằng <code class="inline">regedit</code>. Hai gốc hay gặp: <code class="inline">HKEY_LOCAL_MACHINE</code> (cấu hình toàn máy) và <code class="inline">HKEY_CURRENT_USER</code> (cấu hình người đang đăng nhập). Các khoá “tự chạy khi đăng nhập” (Run/RunOnce) là nơi phần mềm độc hại hay cài chỗ bám trụ: và là nơi điều tra viên kiểm tra đầu tiên. Sai một khoá registry có thể làm Windows không khởi động được: chỉ sửa khi đã sao lưu và biết rõ mình đang làm gì.</li>
+              <li><strong>PowerShell:</strong> terminal và ngôn ngữ kịch bản của Windows, tương đương vai trò của Bash trên Linux nhưng làm việc với <em>đối tượng</em> thay vì chữ thuần. Vài lệnh nền tảng: <code class="inline">Get-Process</code> (liệt kê tiến trình), <code class="inline">Get-Service</code> (dịch vụ), <code class="inline">Get-LocalUser</code> (tài khoản), <code class="inline">Get-EventLog</code>/<code class="inline">Get-WinEvent</code> (nhật ký sự kiện: “journalctl của Windows”). PowerShell mạnh tới mức nó là công cụ tấn công bị lợi dụng nhiều nhất trên Windows, đồng thời cũng là công cụ điều tra chính.</li>
+              <li><strong>Active Directory (AD):</strong> hệ thống quản lý tập trung người dùng, máy tính và quyền trong doanh nghiệp Windows. Một máy chủ đặc biệt gọi là <strong>Domain Controller</strong> giữ sổ tài khoản của cả công ty: nhân viên đăng nhập một tài khoản dùng cho mọi máy; quản trị viên chia nhóm, đặt chính sách bảo mật toàn công ty (<strong>Group Policy</strong>) từ một chỗ. Vì AD là “chìa khoá tổng” của cả mạng doanh nghiệp, nó là mục tiêu giá trị nhất trong các bài kiểm thử nội bộ: Phần 4 sẽ quay lại AD ở mức thực hành trong lab.</li>
+            </ul>
+            <div class="callout info">
+              <span class="ct">Tóm lại bốn ý phải nhớ của Bài 3</span>
+              <p><strong>1)</strong> Kernel là phần duy nhất toàn quyền; mọi chương trình phải xin phép nó qua lời gọi hệ thống: leo thang đặc quyền là vượt qua ranh giới này. <strong>2)</strong> Trên Linux: tiến trình có PID và cha; root là UID 0; quyền file rwx + SUID quyết định ai làm được gì; systemd (PID 1) quản lý dịch vụ, journalctl và /var/log giữ nhật ký. <strong>3)</strong> Trên Windows: dịch vụ chạy quyền SYSTEM, registry là sổ cấu hình trung tâm, PowerShell là terminal chủ lực. <strong>4)</strong> Active Directory là sổ tài khoản tập trung của doanh nghiệp Windows: hiểu nó là hiểu bản đồ của cả mạng nội bộ.</p>
+            </div>
+          </div>
+
+          <div class="tool" id="chmodTool">
+            <h4>Bài tập chmod tương tác: tự ghép quyền file</h4>
+            <p class="muted small">Bấm bật/tắt từng quyền <strong>r</strong> (đọc = 4), <strong>w</strong> (ghi = 2), <strong>x</strong> (thực thi = 1) cho ba nhóm Owner / Group / Others. Số chmod và dòng <code class="inline">ls -l</code> cập nhật ngay khi bạn bấm. Khi sẵn sàng, bấm <strong>Kiểm tra với mục tiêu</strong>: công cụ đưa ra một số chmod đích, bạn ghép cho khớp thì mới qua.</p>
+            <div class="chmod-grid" id="chmodGrid">
+              <div class="chmod-group" data-group="0">
+                <span class="chmod-gname">Owner (chủ file)</span>
+                <div class="chmod-btns">
+                  <button type="button" class="chmod-btn" data-bit="4">r<small>đọc 4</small></button>
+                  <button type="button" class="chmod-btn" data-bit="2">w<small>ghi 2</small></button>
+                  <button type="button" class="chmod-btn" data-bit="1">x<small>chạy 1</small></button>
+                </div>
+              </div>
+              <div class="chmod-group" data-group="1">
+                <span class="chmod-gname">Group (nhóm)</span>
+                <div class="chmod-btns">
+                  <button type="button" class="chmod-btn" data-bit="4">r<small>đọc 4</small></button>
+                  <button type="button" class="chmod-btn" data-bit="2">w<small>ghi 2</small></button>
+                  <button type="button" class="chmod-btn" data-bit="1">x<small>chạy 1</small></button>
+                </div>
+              </div>
+              <div class="chmod-group" data-group="2">
+                <span class="chmod-gname">Others (người khác)</span>
+                <div class="chmod-btns">
+                  <button type="button" class="chmod-btn" data-bit="4">r<small>đọc 4</small></button>
+                  <button type="button" class="chmod-btn" data-bit="2">w<small>ghi 2</small></button>
+                  <button type="button" class="chmod-btn" data-bit="1">x<small>chạy 1</small></button>
+                </div>
+              </div>
+            </div>
+            <div class="out-grid" style="margin-top:14px">
+              <div class="out-cell"><span>Lệnh chmod tương đương</span><b id="chmodOctal">chmod 000</b></div>
+              <div class="out-cell"><span>Dòng ls -l sẽ hiện</span><b id="chmodLs">----------</b></div>
+              <div class="out-cell"><span>Mục tiêu cần ghép</span><b id="chmodTarget">: </b></div>
+            </div>
+            <div class="tool-row">
+              <button class="primary-btn" type="button" id="chmodNewTarget">Đưa mục tiêu mới</button>
+              <button class="ghost-btn" type="button" id="chmodCheck">Kiểm tra</button>
+              <span class="score-msg" id="chmodMsg" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="ex" data-exercise="ex-5">
+            <div class="ex-head"><h4>Bài tập 3.1: Ghép chmod không nhìn trộm đáp án</h4><span class="chip time">15 phút</span><span class="chip">Tương tác</span></div>
+            <ol>
+              <li>Dùng công cụ chmod ở trên: bấm <strong>Đưa mục tiêu mới</strong> và tự ghép cho khớp, bấm Kiểm tra. Làm đúng 3 mục tiêu liên tiếp.</li>
+              <li>Tự ghép 3 mức kinh điển mà không dùng công cụ kiểm tra trước: file script ai cũng chạy được (755), file chứa khoá bí mật chỉ chủ file đọc/ghi (600), tài liệu cả nhóm đọc được (640).</li>
+              <li>Giải thích bằng lời: vì sao file chứa mật khẩu để 777 lại là thảm hoạ, dù “tiện”?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-6">
+            <div class="ex-head"><h4>Bài tập 3.2: Săn tiến trình và dịch vụ trên máy thật</h4><span class="chip time">20 phút</span><span class="chip">Terminal</span></div>
+            <ol>
+              <li>Trên Mac mini (macOS dùng chung họ Unix với Linux), mở Terminal chạy: <code class="inline">ps aux | head -20</code> và <code class="inline">launchctl list | head</code>: đây là “phiên bản macOS” của danh sách tiến trình và dịch vụ.</li>
+              <li>Tìm PID của trình duyệt bạn đang mở, ghi lại tiến trình cha của nó nếu xem được.</li>
+              <li>Nếu đã có máy ảo Kali (Bài 6) hoặc một máy Linux bất kỳ: chạy <code class="inline">systemctl list-units --type=service --state=running</code> và đếm xem có bao nhiêu dịch vụ đang chạy; tra cứu 2 dịch vụ lạ nhất xem chúng làm gì.</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="ex" data-exercise="ex-7">
+            <div class="ex-head"><h4>Bài tập 3.3: Đọc nhật ký như điều tra viên</h4><span class="chip time">20 phút</span><span class="chip">Phân tích</span></div>
+            <ol>
+              <li>Trên Mac mini, mở app Console (hoặc chạy <code class="inline">log show --last 10m --predicate 'eventMessage contains "login"'</code> trong Terminal) và tìm các sự kiện đăng nhập/mở khoá máy gần nhất.</li>
+              <li>Tự trả lời 3 câu như một bản báo cáo sự cố: việc gì xảy ra, lúc mấy giờ, tài khoản nào liên quan?</li>
+              <li>Suy luận ngược: nếu bạn là người phòng thủ, vì sao log chỉ lưu trên chính máy đó là chưa đủ an toàn?</li>
+            </ol>
+            <button class="done-btn" type="button">Đánh dấu đã làm xong</button>
+          </div>
+
+          <div class="quiz" data-quiz="hedieuhanh">
+            <h3>Quiz Bài 3: Hệ điều hành</h3>
+            <p class="muted small">5 câu, Đạt từ 80% (ít nhất 4/5) là qua.</p>
+            <div class="quiz-body"></div>
+            <div class="quiz-foot">
+              <button class="primary-btn" type="button" data-submit>Nộp bài</button>
+              <button class="ghost-btn" type="button" data-retry hidden>Làm lại</button>
+              <span class="score-msg" data-score></span>
+            </div>
+          </div>
+        </section>
+        <nav class="lesson-pager" aria-label="Chuyển bài học">
+          <a class="pager-link prev" href="./bai-2.html"><span>← Bài trước (02)</span><b>Kiến trúc máy tính</b></a>
+          <a class="pager-link next" href="./bai-4.html"><span>Tiếp theo (04) →</span><b>Mạng máy tính cốt lõi</b></a>
+        </nav>
+      </main>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <p class="footer-statement">Học chắc nền tảng Phần 1 trước khi mở Phần 2.</p>
+        <div class="footer-meta">
+          <p>Học Hacker Mũ Trắng: Phần 1, Nền tảng. Nội dung chỉ phục vụ học tập và kiểm thử trên hệ thống của bạn hoặc nơi được cho phép bằng văn bản.</p>
+          <div class="footer-links">
+            <a href="./index.html">Trang chủ</a>
+            <a href="./bai-1.html">Bài 1</a>
+            <a href="./bai-5.html">Terminal</a>
+            <a href="./thi-cuoi.html">Bài thi cuối</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./app.js"></script>
+  </body>
+</html>
